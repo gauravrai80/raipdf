@@ -13,9 +13,9 @@ interface LogoProps {
 }
 
 const sizeMap = {
-  sm: { width: 96, height: 32, icon: 32 },
-  md: { width: 144, height: 48, icon: 48 },
-  lg: { width: 192, height: 64, icon: 64 },
+  sm: { width: 120, height: 32, icon: 32 },
+  md: { width: 135, height: 36, icon: 36 },
+  lg: { width: 157, height: 42, icon: 42 },
 };
 
 export function Logo({ variant = "auto", size = "md", className, priority = false }: LogoProps) {
@@ -49,18 +49,17 @@ export function Logo({ variant = "auto", size = "md", className, priority = fals
   const isIcon = variant === "icon";
 
   return (
-    <div className={cn("relative inline-flex items-center justify-center transition-transform hover:scale-105 duration-300", className)}>
-      <Image
-        src={src}
-        alt="RaiPDF Logo"
-        width={isIcon ? dimensions.icon : dimensions.width}
-        height={isIcon ? dimensions.icon : dimensions.height}
-        priority={priority}
-        className={cn(
-          "object-contain",
-          variant === "auto" && !mounted ? "opacity-0" : "opacity-100 transition-opacity duration-300"
-        )}
-      />
-    </div>
+    <Image
+      src={src}
+      alt="RaiPDF Logo"
+      width={isIcon ? dimensions.icon : dimensions.width}
+      height={isIcon ? dimensions.icon : dimensions.height}
+      priority={priority}
+      className={cn(
+        "object-contain transition-transform hover:scale-105 duration-300",
+        variant === "auto" && !mounted ? "opacity-0" : "opacity-100",
+        className
+      )}
+    />
   );
 }

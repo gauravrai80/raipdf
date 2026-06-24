@@ -4,12 +4,12 @@ import { Logo } from "@/components/logo";
 
 export function Footer() {
   return (
-    <footer className="w-full border-t border-[var(--glass-border)] bg-background/50 backdrop-blur-sm mt-20">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <footer className="w-full mt-20 p-4 sm:p-6 lg:p-8">
+      <div className="bg-black/5 dark:bg-white/5 backdrop-blur-xl rounded-3xl border border-white/10 container mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
           <div className="flex flex-col gap-4">
             <Link href="/" className="inline-block group">
-              <Logo variant="auto" size="md" />
+              <Logo variant="auto" size="lg" />
             </Link>
             <p className="text-muted-foreground text-sm">
               The ultimate futuristic workspace for all your PDF tools. Merge, split, compress, and more with unparalleled ease.

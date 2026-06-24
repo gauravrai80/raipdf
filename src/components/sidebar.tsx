@@ -68,11 +68,11 @@ export function Sidebar() {
         </button>
       </div>
 
-      <div className="px-3 flex justify-center items-center h-16 border-b border-border/50 mb-4">
+      <div className={cn("flex items-center h-16 border-b border-white/10 mb-4", isCollapsed ? "justify-center px-0" : "px-6")}>
         {isCollapsed ? (
           <Logo variant="icon" size="sm" />
         ) : (
-          <Logo variant="primary" size="md" />
+          <Logo variant="auto" size="sm" />
         )}
       </div>
 
