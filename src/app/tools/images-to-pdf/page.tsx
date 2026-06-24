@@ -134,13 +134,14 @@ export default function ImagesToPdfPage() {
           </p>
           
           <div className="flex gap-4 mt-8">
-            <Button 
-              size="lg" 
-              className="bg-orange-600 hover:bg-orange-700 text-white min-w-[200px]"
-              asChild
-            >
-              <a href={outputUrl} download="images-converted.pdf">Download PDF</a>
-            </Button>
+            <a href={outputUrl} download="images-converted.pdf">
+              <Button 
+                size="lg" 
+                className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-[200px]"
+              >
+                Download PDF
+              </Button>
+            </a>
             <Button size="lg" variant="outline" onClick={reset}>
               Convert More
             </Button>

@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       throw new Error("Export failed or no files returned");
     }
 
-    const fileUrl = exportTask.result.files[0].url;
+    const fileUrl = exportTask.result.files[0].url as string;
     
     const zipResponse = await fetch(fileUrl);
     if (!zipResponse.ok) throw new Error("Failed to download converted file from CloudConvert");

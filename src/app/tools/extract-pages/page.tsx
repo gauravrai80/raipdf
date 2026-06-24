@@ -153,13 +153,14 @@ export default function ExtractPagesPage() {
           </p>
           
           <div className="flex gap-4 mt-8">
-            <Button 
-              size="lg" 
-              className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-[200px]"
-              asChild
-            >
-              <a href={outputUrl} download={outputFileName}>Download PDF</a>
-            </Button>
+            <a href={outputUrl} download={outputFileName}>
+              <Button 
+                size="lg" 
+                className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-[200px]"
+              >
+                Download PDF
+              </Button>
+            </a>
             <Button size="lg" variant="outline" onClick={reset}>
               Process Another
             </Button>

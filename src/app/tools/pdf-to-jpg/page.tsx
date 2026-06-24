@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { UploadZone } from "@/components/upload-zone";
 import { Button } from "@/components/ui/button";
-import { Image as ImageIcon, FileDown, ArrowLeft, Loader2 } from "lucide-react";
+import { FileImage, FileDown, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
@@ -13,6 +13,7 @@ export default function PdfToJpgPage() {
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
   const [outputFileName, setOutputFileName] = useState<string>("");
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const handleUpload = (files: File[]) => {
     if (files.length > 0) {
@@ -158,13 +159,14 @@ export default function PdfToJpgPage() {
           </p>
           
           <div className="flex gap-4 mt-8">
-            <Button 
-              size="lg" 
-              className="bg-red-600 hover:bg-red-700 text-white min-w-[200px]"
-              render={<a href={outputUrl} download={outputFileName} />}
-            >
-              Download Images (ZIP)
-            </Button>
+            <a href={outputUrl} download={outputFileName}>
+              <Button 
+                size="lg" 
+                className="bg-red-600 hover:bg-red-700 text-white min-w-[200px]"
+              >
+                Download Images (ZIP)
+              </Button>
+            </a>
             <Button size="lg" variant="outline" onClick={reset}>
               Convert Another
             </Button>

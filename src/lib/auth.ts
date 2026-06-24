@@ -14,8 +14,6 @@ export const authOptions: NextAuthOptions = {
     }),
     ...(process.env.BREVO_API_KEY ? [
       EmailProvider({
-        id: "email",
-        name: "Email",
         from: process.env.EMAIL_FROM || "noreply@raipdf.com",
         sendVerificationRequest: async ({ identifier, url, provider }) => {
           const response = await fetch("https://api.brevo.com/v3/smtp/email", {

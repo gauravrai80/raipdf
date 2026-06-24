@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       throw new Error("Export failed or no files returned");
     }
 
-    const fileUrl = exportTask.result.files[0].url;
+    const fileUrl = exportTask.result.files[0].url as string;
     
     // Download the resulting docx file to send back to client
     const docxResponse = await fetch(fileUrl);
