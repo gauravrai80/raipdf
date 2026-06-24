@@ -67,7 +67,8 @@ function AuthContent() {
           throw new Error("Invalid email or password");
         }
         
-        router.push("/dashboard");
+        // Use window.location to force a full reload so session state is updated
+        window.location.href = "/dashboard";
       }
     } catch (err: any) {
       setError(err.message);
