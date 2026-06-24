@@ -35,7 +35,7 @@ export async function POST(req: Request) {
     // Send email via Brevo
     if (process.env.BREVO_API_KEY) {
       const resetUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://raipdf.netlify.app"}/reset-password?token=${token}&email=${encodeURIComponent(email)}`;
-      const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://raipdf.netlify.app"}/brand/logo-light.png`;
+      const logoUrl = `${process.env.NEXT_PUBLIC_APP_URL || "https://raipdf.netlify.app"}/brand/logo-primary.png`;
 
       try {
         const emailRes = await fetch("https://api.brevo.com/v3/smtp/email", {
