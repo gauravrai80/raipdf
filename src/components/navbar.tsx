@@ -85,14 +85,14 @@ export function Navbar() {
 
       {/* Mobile Navigation */}
       {isOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-border shadow-xl p-4 flex flex-col gap-4 z-50">
-          <Link href="/tools" className="p-2 hover:bg-muted rounded-md" onClick={() => setIsOpen(false)}>
+        <div className="md:hidden absolute top-full left-0 w-full h-[calc(100vh-64px)] bg-background overflow-y-auto border-t border-white/5 p-6 flex flex-col gap-6 z-50">
+          <Link href="/tools" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
             All Tools
           </Link>
-          <Link href="/pricing" className="p-2 hover:bg-muted rounded-md" onClick={() => setIsOpen(false)}>
+          <Link href="/pricing" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
             Pricing
           </Link>
-          <Link href="/faq" className="p-2 hover:bg-muted rounded-md" onClick={() => setIsOpen(false)}>
+          <Link href="/faq" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
             FAQ
           </Link>
           <div className="h-px w-full bg-border"></div>
@@ -107,13 +107,13 @@ export function Navbar() {
             </>
           ) : (
             <div className="flex flex-col gap-2">
-              <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
-                <Button variant="outline" className="w-full">
+              <Link href="/login" className="w-full mt-2" onClick={() => setIsOpen(false)}>
+                <Button variant="outline" className="w-full h-12 text-base">
                   Log in
                 </Button>
               </Link>
               <Link href="/login?tab=register" className="w-full" onClick={() => setIsOpen(false)}>
-                <Button className="w-full">
+                <Button className="w-full h-12 text-base">
                   Sign up
                 </Button>
               </Link>
