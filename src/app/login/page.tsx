@@ -173,13 +173,10 @@ function AuthContent() {
             </Button>
           </form>
 
-          <div className="relative my-8">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-border"></div>
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background/80 backdrop-blur-md px-2 text-muted-foreground rounded-full border border-border">Or continue with</span>
-            </div>
+          <div className="flex items-center my-8">
+            <div className="flex-grow border-t border-border"></div>
+            <span className="mx-4 text-xs uppercase text-muted-foreground font-medium">Or continue with</span>
+            <div className="flex-grow border-t border-border"></div>
           </div>
 
           <Button 
