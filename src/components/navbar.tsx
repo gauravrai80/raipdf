@@ -26,7 +26,7 @@ export function Navbar() {
                 <Logo variant="auto" size="md" />
               </div>
               <div className="block sm:hidden">
-                <Logo variant="icon" size="sm" />
+                <Logo variant="auto" size="sm" />
               </div>
             </Link>
           </div>
@@ -58,10 +58,14 @@ export function Navbar() {
               </div>
             ) : (
               <div className="flex items-center gap-4">
-                <Button onClick={() => signIn()} variant="ghost">Log in</Button>
-                <Button onClick={() => signIn()} className="bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)] transition-all">
-                  Sign up
-                </Button>
+                <Link href="/login">
+                  <Button variant="ghost">Log in</Button>
+                </Link>
+                <Link href="/login?tab=register">
+                  <Button className="bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)] transition-all">
+                    Sign up
+                  </Button>
+                </Link>
               </div>
             )}
           </div>
@@ -103,12 +107,16 @@ export function Navbar() {
             </>
           ) : (
             <div className="flex flex-col gap-2">
-              <Button onClick={() => { signIn(); setIsOpen(false); }} variant="outline" className="w-full">
-                Log in
-              </Button>
-              <Button onClick={() => { signIn(); setIsOpen(false); }} className="w-full">
-                Sign up
-              </Button>
+              <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
+                <Button variant="outline" className="w-full">
+                  Log in
+                </Button>
+              </Link>
+              <Link href="/login?tab=register" className="w-full" onClick={() => setIsOpen(false)}>
+                <Button className="w-full">
+                  Sign up
+                </Button>
+              </Link>
             </div>
           )}
         </div>
