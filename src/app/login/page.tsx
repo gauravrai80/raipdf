@@ -22,13 +22,21 @@ function AuthContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
+  const errorParam = searchParams?.get("error");
+
   useEffect(() => {
     if (tab === "register") {
       setIsLogin(false);
     } else {
       setIsLogin(true);
     }
-  }, [tab]);
+
+    if (errorParam === "OAuthAccountNotLinked") {
+      setError("An account with this email already exists. Please log in using your password.");
+    } else if (errorParam && errorParam !== "CredentialsSignin") {
+      setError("An error occurred during authentication. Please try again.");
+    }
+  }, [tab, errorParam]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
