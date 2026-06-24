@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useSession, signIn, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Layers, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "./theme-toggle";
 import { Logo } from "@/components/logo";
 
@@ -15,6 +16,17 @@ export function Navbar() {
   const pathname = usePathname();
 
   const isDashboard = pathname?.startsWith("/dashboard");
+
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "unset";
+    }
+    return () => {
+      document.body.style.overflow = "unset";
+    };
+  }, [isOpen]);
 
   return (
     <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-background/60 backdrop-blur-xl">
@@ -83,44 +95,65 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
-      {isOpen && (
-        <div className="md:hidden absolute top-full left-0 w-full h-[calc(100vh-64px)] bg-background overflow-y-auto border-t border-white/5 p-6 flex flex-col gap-6 z-50">
-          <Link href="/tools" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
-            All Tools
-          </Link>
-          <Link href="/pricing" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
-            Pricing
-          </Link>
-          <Link href="/faq" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
-            FAQ
-          </Link>
-          <div className="h-px w-full bg-border"></div>
-          {session ? (
-            <>
-              <Link href="/dashboard" className="p-2 hover:bg-muted rounded-md" onClick={() => setIsOpen(false)}>
-                Dashboard
+      {/* Mobile Navigation Sidebar */}
+      <AnimatePresence>
+        {isOpen && (
+          <>
+            {/* Blurred Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              className="md:hidden fixed inset-0 top-16 z-40 bg-black/40 backdrop-blur-md"
+              onClick={() => setIsOpen(false)}
+            />
+            
+            {/* Sliding Sidebar */}
+            <motion.div
+              initial={{ x: "100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "100%" }}
+              transition={{ type: "spring", damping: 25, stiffness: 200 }}
+              className="md:hidden fixed top-16 right-0 bottom-0 w-[80%] max-w-sm bg-background border-l border-white/5 shadow-2xl z-50 overflow-y-auto p-6 flex flex-col gap-6"
+            >
+              <Link href="/tools" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                All Tools
               </Link>
-              <Button onClick={() => { signOut(); setIsOpen(false); }} variant="outline" className="w-full justify-start">
-                Sign Out
-              </Button>
-            </>
-          ) : (
-            <div className="flex flex-col gap-2">
-              <Link href="/login" className="w-full mt-2" onClick={() => setIsOpen(false)}>
-                <Button variant="outline" className="w-full h-12 text-base">
-                  Log in
-                </Button>
+              <Link href="/pricing" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                Pricing
               </Link>
-              <Link href="/login?tab=register" className="w-full" onClick={() => setIsOpen(false)}>
-                <Button className="w-full h-12 text-base">
-                  Sign up
-                </Button>
+              <Link href="/faq" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                FAQ
               </Link>
-            </div>
-          )}
-        </div>
-      )}
+              <div className="h-px w-full bg-border"></div>
+              {session ? (
+                <>
+                  <Link href="/dashboard" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                    Dashboard
+                  </Link>
+                  <Button onClick={() => { signOut(); setIsOpen(false); }} variant="outline" className="w-full justify-start h-12 text-base mt-2">
+                    Sign Out
+                  </Button>
+                </>
+              ) : (
+                <div className="flex flex-col gap-4 mt-2">
+                  <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
+                    <Button variant="outline" className="w-full h-12 text-base">
+                      Log in
+                    </Button>
+                  </Link>
+                  <Link href="/login?tab=register" className="w-full" onClick={() => setIsOpen(false)}>
+                    <Button className="w-full h-12 text-base">
+                      Sign up
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </nav>
   );
 }
