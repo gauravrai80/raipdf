@@ -53,7 +53,7 @@ export async function POST(req: Request) {
             subject: "Welcome to RaiPDF! Let's get started.",
             htmlContent: `
               <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; border: 1px solid #1e293b; border-radius: 16px; background-color: #020617; color: #f8fafc; text-align: center;">
-                <img src="${logoUrl}" alt="RaiPDF Logo" style="height: 40px; margin-bottom: 24px;" />
+                <img src="${logoUrl}" alt="RaiPDF Logo" style="height: 70px; width: auto; max-width: 250px; margin-bottom: 24px; display: inline-block;" />
                 <h1 style="color: #ffffff; margin-bottom: 12px; font-size: 24px; font-weight: 700;">Welcome to RaiPDF!</h1>
                 <p style="font-size: 16px; color: #94a3b8; margin-bottom: 32px; line-height: 1.6;">
                   We are thrilled to have you on board! Your account has been successfully created. Dive in and start converting, merging, and editing your PDFs instantly.

@@ -54,7 +54,7 @@ export async function POST(req: Request) {
             subject: "Reset your RaiPDF password",
             htmlContent: `
               <div style="font-family: 'Inter', Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 40px 20px; border: 1px solid #1e293b; border-radius: 16px; background-color: #020617; color: #f8fafc; text-align: center;">
-                <img src="${logoUrl}" alt="RaiPDF Logo" style="height: 40px; margin-bottom: 24px;" />
+                <img src="${logoUrl}" alt="RaiPDF Logo" style="height: 70px; width: auto; max-width: 250px; margin-bottom: 24px; display: inline-block;" />
                 <h1 style="color: #ffffff; margin-bottom: 12px; font-size: 24px; font-weight: 700;">Password Reset Request</h1>
                 <p style="font-size: 16px; color: #94a3b8; margin-bottom: 32px; line-height: 1.6;">
                   We received a request to reset your password for your RaiPDF account. Click the button below to choose a new password. This link will expire in 1 hour.
