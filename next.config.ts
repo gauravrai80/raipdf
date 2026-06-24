@@ -10,8 +10,6 @@ export default withSentryConfig(nextConfig, {
   org: "raipdf",
   project: "raipdf",
   widenClientFileUpload: true,
-  transpileClientSDK: true,
   tunnelRoute: "/monitoring",
   hideSourceMaps: true,
-  disableLogger: true,
 });
