@@ -18,8 +18,24 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "RAI PDF Tools - Modern PDF Workspace",
-  description: "Merge, convert, compress, edit and secure PDFs with powerful tools built for modern workflows.",
+  title: "RaiPDF - AI Powered PDF Workspace",
+  description: "Merge, convert, compress, edit and secure PDFs with powerful AI tools built for modern workflows. Experience unparalleled speed and security.",
+  keywords: ["PDF", "AI PDF Editor", "Merge PDF", "Compress PDF", "PDF Converter", "OCR", "PDF Tools"],
+  authors: [{ name: "RaiPDF" }],
+  openGraph: {
+    title: "RaiPDF - All your PDF tools in one beautiful workspace",
+    description: "Merge, convert, compress, edit and secure PDFs with powerful AI tools.",
+    url: "https://raipdf.com",
+    siteName: "RaiPDF",
+    locale: "en_US",
+    type: "website",
+  },
+  icons: {
+    icon: "/favicon.ico",
+  },
+  verification: {
+    google: "v4mc2K15LKYT5JTy0WpZQkhM5n_I_rSNdno7opazdkM",
+  },
 };
 
 export default function RootLayout({

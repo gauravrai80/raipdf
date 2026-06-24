@@ -7,6 +7,7 @@ import { Layers, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeToggle } from "./theme-toggle";
+import { Logo } from "@/components/logo";
 
 export function Navbar() {
   const { data: session } = useSession();
@@ -20,13 +21,13 @@ export function Navbar() {
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <div className="flex items-center gap-2">
-            <Link href="/" className="flex items-center gap-2 group">
-              <div className="bg-primary text-primary-foreground p-1.5 rounded-lg group-hover:shadow-[0_0_15px_var(--neon-blue)] transition-shadow">
-                <Layers className="h-6 w-6" />
+            <Link href="/" className="flex items-center group">
+              <div className="hidden sm:block">
+                <Logo variant="auto" size="md" />
               </div>
-              <span className="font-bold text-xl tracking-tight hidden sm:block">
-                RAI<span className="text-gradient">PDF</span>
-              </span>
+              <div className="block sm:hidden">
+                <Logo variant="icon" size="sm" />
+              </div>
             </Link>
           </div>
 
@@ -80,7 +81,7 @@ export function Navbar() {
 
       {/* Mobile Navigation */}
       {isOpen && (
-        <div className="md:hidden absolute top-16 left-0 w-full glass border-t-0 p-4 flex flex-col gap-4">
+        <div className="md:hidden absolute top-full left-0 w-full bg-background/95 backdrop-blur-xl border-b border-border shadow-xl p-4 flex flex-col gap-4 z-50">
           <Link href="/tools" className="p-2 hover:bg-muted rounded-md" onClick={() => setIsOpen(false)}>
             All Tools
           </Link>

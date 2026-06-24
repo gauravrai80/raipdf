@@ -46,7 +46,8 @@ export async function POST(req: NextRequest) {
     if (!uploadTask) throw new Error("Upload task not created");
     
     const readStream = fs.createReadStream(tempFilePath);
-    await cloudConvert.tasks.upload(uploadTask, readStream as any, file.name || "document.docx");
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    await cloudConvert.tasks.upload(uploadTask, readStream as any, file.name || "document.pdf");
 
     const completedJob = await cloudConvert.jobs.wait(job.id);
     

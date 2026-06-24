@@ -32,7 +32,8 @@ export default function PdfToJpgPage() {
       const { default: JSZip } = await import("jszip");
 
       const arrayBuffer = await file.arrayBuffer();
-      const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const loadingTask = (pdfjsLib as any).getDocument({ data: arrayBuffer });
       const pdf = await loadingTask.promise;
       const totalPages = pdf.numPages;
       const zip = new JSZip();
@@ -53,6 +54,7 @@ export default function PdfToJpgPage() {
           canvasContext: ctx,
           viewport: viewport,
           canvas: canvas,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         } as any;
 
         await page.render(renderContext).promise;

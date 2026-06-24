@@ -21,7 +21,7 @@ export default function PricingPage() {
           Simple, transparent pricing
         </h1>
         <p className="text-xl text-muted-foreground mb-16 max-w-2xl mx-auto">
-          Choose the plan that's right for you. Start for free, upgrade when you need more power and advanced AI features.
+          Choose the plan that&apos;s right for you. Start for free, upgrade when you need more power and advanced AI features.
         </p>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto text-left">

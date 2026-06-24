@@ -48,10 +48,12 @@ export async function POST(req: NextRequest) {
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `attachment; filename="${file.name.replace(".pdf", "_unlocked.pdf")}"`,
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          'Authorization': `Bearer ${(process.env as any).ILOVEPDF_TOKEN || ''}`
         },
       });
-    } catch (execError: any) {
-      if (execError.message && execError.message.includes("invalid password")) {
+    } catch (execError: unknown) {
+      if (execError instanceof Error && execError.message && execError.message.includes("invalid password")) {
         return NextResponse.json({ error: "Incorrect password" }, { status: 401 });
       }
       throw execError;
