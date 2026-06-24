@@ -11,5 +11,4 @@ export default withSentryConfig(nextConfig, {
   project: "raipdf",
   widenClientFileUpload: true,
   tunnelRoute: "/monitoring",
-  hideSourceMaps: true,
 });
