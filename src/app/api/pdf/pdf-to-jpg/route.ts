@@ -1,0 +1,89 @@
+import { NextRequest, NextResponse } from "next/server";
+import CloudConvert from "cloudconvert";
+import fs from "fs";
+import os from "os";
+import path from "path";
+
+export async function POST(req: NextRequest) {
+  let tempFilePath = "";
+  
+  try {
+    const formData = await req.formData();
+    const file = formData.get("file") as File;
+
+    if (!file) {
+      return new NextResponse("No file uploaded", { status: 400 });
+    }
+
+    if (!process.env.CLOUDCONVERT_API_KEY) {
+      return new NextResponse("CloudConvert API key is missing. Please add it to your .env file.", { status: 500 });
+    }
+
+    const cloudConvert = new CloudConvert(process.env.CLOUDCONVERT_API_KEY);
+    const buffer = Buffer.from(await file.arrayBuffer());
+    
+    tempFilePath = path.join(os.tmpdir(), `upload-${Date.now()}-${file.name || "document.pdf"}`);
+    fs.writeFileSync(tempFilePath, buffer);
+    
+    const job = await cloudConvert.jobs.create({
+      tasks: {
+        'import-my-file': {
+          operation: 'import/upload'
+        },
+        'convert-my-file': {
+          operation: 'convert',
+          input: 'import-my-file',
+          output_format: 'jpg',
+        },
+        'export-my-file': {
+          operation: 'export/url',
+          input: 'convert-my-file',
+          archive_multiple_files: true
+        }
+      }
+    });
+
+    const uploadTask = job.tasks.find(task => task.name === 'import-my-file');
+    if (!uploadTask) throw new Error("Upload task not created");
+    
+    const readStream = fs.createReadStream(tempFilePath);
+    await cloudConvert.tasks.upload(uploadTask, readStream as any, file.name || "document.pdf");
+
+    const completedJob = await cloudConvert.jobs.wait(job.id);
+    
+    const exportTask = completedJob.tasks.find(task => task.name === 'export-my-file');
+    if (!exportTask || !exportTask.result || !exportTask.result.files || exportTask.result.files.length === 0) {
+      throw new Error("Export failed or no files returned");
+    }
+
+    const fileUrl = exportTask.result.files[0].url;
+    
+    const zipResponse = await fetch(fileUrl);
+    if (!zipResponse.ok) throw new Error("Failed to download converted file from CloudConvert");
+    
+    const zipBuffer = await zipResponse.arrayBuffer();
+    
+    // If it's a single page, it returns a .jpg, otherwise a .zip
+    const isZip = exportTask.result.files[0].filename.endsWith(".zip");
+    const extension = isZip ? ".zip" : ".jpg";
+    const contentType = isZip ? "application/zip" : "image/jpeg";
+
+    return new NextResponse(zipBuffer, {
+      status: 200,
+      headers: {
+        "Content-Type": contentType,
+        "Content-Disposition": `attachment; filename="${file.name.replace(/\.[^/.]+$/, "")}${extension}"`,
+      },
+    });
+  } catch (error) {
+    console.error("PDF to JPG conversion error:", error);
+    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    return new NextResponse(errorMessage || "Failed to convert document.", { status: 500 });
+  } finally {
+    if (tempFilePath && fs.existsSync(tempFilePath)) {
+      try {
+        fs.unlinkSync(tempFilePath);
+      } catch (e) {}
+    }
+  }
+}
