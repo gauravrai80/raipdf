@@ -19,7 +19,8 @@ export async function POST(req: NextRequest) {
       return new NextResponse("CloudConvert API key is missing. Please add it to your .env file.", { status: 500 });
     }
 
-    const cloudConvert = new CloudConvert(process.env.CLOUDCONVERT_API_KEY);
+    const useSandbox = process.env.CLOUDCONVERT_SANDBOX === "true" || true; // Force sandbox for local testing to avoid payment errors
+    const cloudConvert = new CloudConvert(process.env.CLOUDCONVERT_API_KEY, useSandbox);
     const buffer = Buffer.from(await file.arrayBuffer());
     
     tempFilePath = path.join(os.tmpdir(), `upload-${Date.now()}-${file.name || "document.pptx"}`);
