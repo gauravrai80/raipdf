@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSession, signIn, signOut } from "next-auth/react";
+import { useSession, signOut } from "next-auth/react";
 import { Button } from "@/components/ui/button";
-import { Layers, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "./theme-toggle";
 import { Logo } from "@/components/logo";
@@ -13,9 +12,6 @@ import { Logo } from "@/components/logo";
 export function Navbar() {
   const { data: session } = useSession();
   const [isOpen, setIsOpen] = useState(false);
-  const pathname = usePathname();
-
-  const isDashboard = pathname?.startsWith("/dashboard");
 
   useEffect(() => {
     if (isOpen) {

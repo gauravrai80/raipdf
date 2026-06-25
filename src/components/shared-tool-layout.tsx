@@ -1,5 +1,3 @@
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
 import { ArrowLeft, LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -20,9 +18,7 @@ export function SharedToolLayout({
   children,
 }: SharedToolLayoutProps) {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-4xl mb-8 flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-6 animate-fade-in">
           <Link href="/dashboard" className="hidden sm:block">
             <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted/50">
@@ -46,8 +42,6 @@ export function SharedToolLayout({
         <div className="w-full max-w-4xl">
           {children}
         </div>
-      </main>
-      <Footer />
     </div>
   );
 }

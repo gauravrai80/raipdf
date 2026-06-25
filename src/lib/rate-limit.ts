@@ -1,5 +1,3 @@
-import { NextResponse } from "next/server";
-
 const rateLimitMap = new Map<string, { count: number; lastReset: number }>();
 
 export function rateLimit(ip: string, limit: number = 10, windowMs: number = 60000) {

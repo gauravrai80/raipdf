@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { ToolCard } from "@/components/tool-card";
 import { 
   Combine, Scissors, Minimize, FileText, Type, FileImage, FileLock2, LockOpen,
-  Image as ImageIcon, Trash2, Stamp, LayoutGrid, Replace, Settings, Edit3,
+  Image as ImageIcon, Trash2, Stamp, LayoutGrid, Replace, Edit3,
   MessageSquare, FileSpreadsheet, ScanText, Layers, Hash, Wrench, RefreshCw, PenTool, AlignLeft, Languages
 } from "lucide-react";
 

@@ -2,8 +2,6 @@
 
 import { useState } from "react";
 import { UploadZone } from "@/components/upload-zone";
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
 import { Combine } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -48,9 +46,7 @@ export default function MergePdfPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
         <div className="w-full max-w-4xl mb-12 text-center animate-fade-in">
           <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-[var(--neon-blue)]/10 text-[var(--neon-blue)] mb-6 shadow-[0_0_20px_rgba(14,165,233,0.2)]">
             <Combine className="h-8 w-8" />
@@ -83,8 +79,6 @@ export default function MergePdfPage() {
             </div>
           </div>
         )}
-      </main>
-      <Footer />
     </div>
   );
 }

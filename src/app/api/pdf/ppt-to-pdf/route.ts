@@ -78,7 +78,7 @@ export async function POST(req: NextRequest) {
     if (tempFilePath && fs.existsSync(tempFilePath)) {
       try {
         fs.unlinkSync(tempFilePath);
-      } catch (e) {}
+      } catch {}
     }
   }
 }

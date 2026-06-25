@@ -1,19 +1,20 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, Suspense } from "react";
 import { signIn } from "next-auth/react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/logo";
 import { Loader2 } from "lucide-react";
 
 function AuthContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const tab = searchParams?.get("tab");
+  const isRegisterTab = tab === "register";
   
-  const [isLogin, setIsLogin] = useState(tab !== "register");
+  const [selectedMode, setSelectedMode] = useState<"login" | "register" | null>(null);
+  const isLogin = selectedMode ? selectedMode === "login" : !isRegisterTab;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [name, setName] = useState("");
@@ -23,20 +24,12 @@ function AuthContent() {
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
 
   const errorParam = searchParams?.get("error");
-
-  useEffect(() => {
-    if (tab === "register") {
-      setIsLogin(false);
-    } else {
-      setIsLogin(true);
-    }
-
-    if (errorParam === "OAuthAccountNotLinked") {
-      setError("An account with this email already exists. Please log in using your password.");
-    } else if (errorParam && errorParam !== "CredentialsSignin") {
-      setError("An error occurred during authentication. Please try again.");
-    }
-  }, [tab, errorParam]);
+  const authError =
+    errorParam === "OAuthAccountNotLinked"
+      ? "An account with this email already exists. Please log in using your password."
+      : errorParam && errorParam !== "CredentialsSignin"
+        ? "An error occurred during authentication. Please try again."
+        : "";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,7 +55,7 @@ function AuthContent() {
         // Registration successful
         setSuccess("Account created successfully! Please check your email for a welcome message, and log in below.");
         setPassword("");
-        setIsLogin(true);
+        setSelectedMode("login");
       } else {
         // Login Flow
         const res = await signIn("credentials", {
@@ -78,8 +71,8 @@ function AuthContent() {
         // Use window.location to force a full reload so session state is updated
         window.location.href = "/dashboard";
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setIsLoading(false);
     }
@@ -106,13 +99,13 @@ function AuthContent() {
         <div className="glass p-8 rounded-3xl border border-white/10 shadow-2xl bg-black/20 dark:bg-black/40 backdrop-blur-xl">
           <div className="flex bg-muted/50 p-1 rounded-lg mb-8">
             <button
-              onClick={() => setIsLogin(true)}
+              onClick={() => setSelectedMode("login")}
               className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${isLogin ? 'bg-background shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Log in
             </button>
             <button
-              onClick={() => setIsLogin(false)}
+              onClick={() => setSelectedMode("register")}
               className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${!isLogin ? 'bg-background shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Sign up
@@ -171,9 +164,9 @@ function AuthContent() {
               </div>
             )}
 
-            {error && (
+            {(error || authError) && (
               <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20 text-destructive text-sm">
-                {error}
+                {error || authError}
               </div>
             )}
 

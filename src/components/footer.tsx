@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Layers, Globe, MessageSquare, Mail } from "lucide-react";
+import { Globe, MessageSquare, Mail } from "lucide-react";
 import { Logo } from "@/components/logo";
 
 export function Footer() {
@@ -32,22 +32,22 @@ export function Footer() {
             <Link href="/tools/merge" className="text-sm text-muted-foreground hover:text-[var(--neon-blue)] transition-colors">Merge PDF</Link>
             <Link href="/tools/split" className="text-sm text-muted-foreground hover:text-[var(--neon-blue)] transition-colors">Split PDF</Link>
             <Link href="/tools/compress" className="text-sm text-muted-foreground hover:text-[var(--neon-blue)] transition-colors">Compress PDF</Link>
-            <Link href="/tools/convert" className="text-sm text-muted-foreground hover:text-[var(--neon-blue)] transition-colors">Convert PDF</Link>
+            <Link href="/tools/pdf-to-word" className="text-sm text-muted-foreground hover:text-[var(--neon-blue)] transition-colors">Convert PDF</Link>
           </div>
 
           <div className="flex flex-col gap-3">
             <h3 className="font-semibold">Company</h3>
-            <Link href="/about" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">About</Link>
+            <Link href="/faq" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">FAQ</Link>
             <Link href="/pricing" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">Pricing</Link>
-            <Link href="/blog" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">Blog</Link>
-            <Link href="/contact" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">Contact</Link>
+            <Link href="/tools" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">All Tools</Link>
+            <a href="mailto:gauravrai241005@gmail.com" className="text-sm text-muted-foreground hover:text-[var(--neon-purple)] transition-colors">Contact</a>
           </div>
 
           <div className="flex flex-col gap-3">
             <h3 className="font-semibold">Legal</h3>
-            <Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Terms of Service</Link>
-            <Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Privacy Policy</Link>
-            <Link href="/cookies" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Cookie Policy</Link>
+            <Link href="/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Safety FAQ</Link>
+            <Link href="/pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Plan Details</Link>
+            <Link href="/tools" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Tool Directory</Link>
           </div>
         </div>
         

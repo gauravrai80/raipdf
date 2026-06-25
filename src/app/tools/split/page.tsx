@@ -186,7 +186,7 @@ export default function SplitPdfPage() {
               className="bg-purple-600 hover:bg-purple-700 text-white min-w-[200px]"
               render={<a href={outputUrl} download={outputFileName} />}
             >
-              Download Split Pages (ZIP)
+              Download Split PDF
             </Button>
             <Button size="lg" variant="outline" onClick={reset}>
               Split Another

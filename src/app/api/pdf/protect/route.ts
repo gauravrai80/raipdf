@@ -58,10 +58,10 @@ export async function POST(req: NextRequest) {
     return new NextResponse(errorMessage || "Failed to protect document. Ensure QPDF is installed.", { status: 500 });
   } finally {
     if (tempInputPath) {
-      try { await fs.unlink(tempInputPath); } catch (_) {}
+      try { await fs.unlink(tempInputPath); } catch {}
     }
     if (tempOutputPath) {
-      try { await fs.unlink(tempOutputPath); } catch (_) {}
+      try { await fs.unlink(tempOutputPath); } catch {}
     }
   }
 }

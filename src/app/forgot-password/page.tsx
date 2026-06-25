@@ -31,8 +31,8 @@ export default function ForgotPasswordPage() {
       }
       
       setIsSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
       setIsLoading(false);
     }
@@ -58,7 +58,7 @@ export default function ForgotPasswordPage() {
 
           <h1 className="text-2xl font-bold mb-2">Forgot Password</h1>
           <p className="text-muted-foreground text-sm mb-6">
-            Enter your email address and we'll send you a link to reset your password.
+            Enter your email address and we&apos;ll send you a link to reset your password.
           </p>
 
           {isSuccess ? (
@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
               <CheckCircle2 className="w-12 h-12 text-green-500 mb-4" />
               <h3 className="text-lg font-medium text-foreground mb-2">Check your email</h3>
               <p className="text-sm text-muted-foreground">
-                We've sent a password reset link to <strong>{email}</strong>.
+                We&apos;ve sent a password reset link to <strong>{email}</strong>.
               </p>
             </div>
           ) : (

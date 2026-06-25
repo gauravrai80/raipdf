@@ -1,5 +1,3 @@
-import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
 import { ToolCard } from "@/components/tool-card";
 import { 
   Combine, Scissors, Minimize, FileText, Type, FileImage, FileLock2, LockOpen,
@@ -9,9 +7,7 @@ import {
 
 export default function ToolsPage() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
-      <main className="flex-1 w-full max-w-6xl mx-auto space-y-12 animate-fade-in p-4 sm:p-6 lg:p-8">
+    <div className="w-full max-w-6xl mx-auto space-y-12 animate-fade-in p-4 sm:p-6 lg:p-8">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">All Tools</h1>
         <p className="text-muted-foreground mt-2">
@@ -137,8 +133,6 @@ export default function ToolsPage() {
           <ToolCard title="Translate PDF" description="Translate document language." icon={<Languages className="h-7 w-7" />} href="/tools/translate" color="blue" />
         </div>
       </div>
-      </main>
-      <Footer />
     </div>
   );
 }
