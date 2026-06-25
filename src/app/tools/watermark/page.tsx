@@ -8,6 +8,7 @@ import { Stamp, FileDown, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function WatermarkPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -51,6 +52,7 @@ export default function WatermarkPage() {
       setOutputUrl(url);
       setOutputFileName(file.name.replace(/\.[^/.]+$/, "") + "-watermarked.pdf");
       toast.success("Watermark added successfully!");
+      recordHistory("Add Watermark");
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
@@ -121,7 +123,7 @@ export default function WatermarkPage() {
           </div>
 
           <Button 
-            className="w-full bg-teal-600 hover:bg-teal-700 text-white" 
+            className="w-full" 
             size="lg"
             onClick={handleConvert}
             disabled={isProcessing || !text.trim()}
@@ -152,7 +154,7 @@ export default function WatermarkPage() {
             <a href={outputUrl} download={outputFileName}>
               <Button 
                 size="lg" 
-                className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-[200px]"
+                className="min-w-[200px]"
               >
                 Download PDF
               </Button>

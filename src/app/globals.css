@@ -5,9 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --font-sans: var(--font-inter), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
   
   --color-sidebar-ring: var(--sidebar-ring);
@@ -25,29 +25,29 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: hsl(var(--ring));
+  --color-input: hsl(var(--input));
+  --color-border: hsl(var(--border));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
   
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent: hsl(var(--accent));
   
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted: hsl(var(--muted));
   
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary: hsl(var(--secondary));
   
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary: hsl(var(--primary));
   
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover: hsl(var(--popover));
   
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card: hsl(var(--card));
 
   --color-glass-bg: var(--glass-bg);
   --color-glass-border: var(--glass-border);
@@ -76,34 +76,34 @@
 
 :root {
   --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --foreground: 221 39% 11%;
   
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  --card-foreground: 221 39% 11%;
   
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
+  --popover-foreground: 221 39% 11%;
   
-  --primary: 240 5.9% 10%;
-  --primary-foreground: 0 0% 98%;
+  --primary: 0 72.2% 50.6%;
+  --primary-foreground: 0 0% 100%;
   
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
+  --secondary: 210 40% 98%;
+  --secondary-foreground: 221 39% 11%;
   
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
+  --muted: 210 40% 98%;
+  --muted-foreground: 215 16.3% 46.9%;
   
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
+  --accent: 210 40% 98%;
+  --accent-foreground: 221 39% 11%;
   
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 0 0% 98%;
 
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 240 5.9% 10%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 0 72.2% 50.6%;
   
-  --radius: 1rem;
+  --radius: 1.25rem;
   
   --chart-1: 12 76% 61%;
   --chart-2: 173 58% 39%;
@@ -111,11 +111,11 @@
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
 
-  --glass-bg: rgba(255, 255, 255, 0.4);
-  --glass-border: rgba(255, 255, 255, 0.5);
+  --glass-bg: rgba(255, 255, 255, 0.7);
+  --glass-border: rgba(214, 219, 222, 0.3);
   --glass-highlight: rgba(255, 255, 255, 0.8);
   
-  --neon-blue: #0ea5e9;
+  --neon-blue: #dc2626;
   --neon-purple: #8b5cf6;
 }
 
@@ -123,13 +123,13 @@
   --background: 240 10% 3.9%;
   --foreground: 0 0% 98%;
   
-  --card: 240 10% 3.9%;
+  --card: 240 5.9% 10%;
   --card-foreground: 0 0% 98%;
   
-  --popover: 240 10% 3.9%;
+  --popover: 240 5.9% 10%;
   --popover-foreground: 0 0% 98%;
   
-  --primary: 0 0% 98%;
+  --primary: 0 84.2% 60.2%;
   --primary-foreground: 240 5.9% 10%;
   
   --secondary: 240 3.7% 15.9%;
@@ -146,7 +146,7 @@
   
   --border: 240 3.7% 15.9%;
   --input: 240 3.7% 15.9%;
-  --ring: 240 4.9% 83.9%;
+  --ring: 0 84.2% 60.2%;
   
   --chart-1: 220 70% 50%;
   --chart-2: 160 60% 45%;
@@ -154,11 +154,11 @@
   --chart-4: 280 65% 60%;
   --chart-5: 340 75% 55%;
 
-  --glass-bg: rgba(17, 24, 39, 0.4);
+  --glass-bg: rgba(24, 24, 27, 0.75);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-highlight: rgba(255, 255, 255, 0.1);
   
-  --neon-blue: #38bdf8;
+  --neon-blue: #ef4444;
   --neon-purple: #a78bfa;
 }
 

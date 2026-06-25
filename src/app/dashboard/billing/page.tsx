@@ -1,43 +1,65 @@
-import { CreditCard, Check } from "lucide-react";
+"use client";
+
+import { PageHeader } from "@/components/ui/PageHeader";
+import { AppButton } from "@/components/ui/AppButton";
+import { CreditCard, Check, ShieldCheck } from "lucide-react";
 
 export default function BillingPage() {
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Billing & Plan</h1>
-        <p className="text-muted-foreground mt-2">Manage your subscription and billing details.</p>
-      </div>
+      <PageHeader 
+        title="Billing & Subscription" 
+        description="Review invoices, update credit cards, or change subscription levels."
+        icon={<CreditCard className="w-6 h-6 text-primary" />}
+      />
 
-      <div className="bg-card p-8 rounded-2xl border shadow-sm flex flex-col items-center text-center space-y-6">
-        <div className="p-4 bg-primary/10 text-primary rounded-full mb-2">
+      <div className="bg-card p-8 md:p-12 rounded-[20px] border border-border shadow-sm flex flex-col items-center text-center space-y-8">
+        <div className="p-4 bg-primary/10 text-primary border border-primary/10 rounded-full">
           <CreditCard className="w-8 h-8" />
         </div>
-        <div>
-          <h2 className="text-2xl font-semibold mb-2">Free Plan</h2>
-          <p className="text-muted-foreground max-w-md mx-auto">
-            You are currently on the free plan. Upgrade to Pro to unlock unlimited PDF processing, larger file sizes, and priority support.
+        
+        <div className="space-y-2">
+          <h2 className="text-2xl font-bold text-foreground">Free Workspace Plan</h2>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
+            You are currently on the free workspace tier. Upgrade to Pro to unlock unlimited PDF compilation, priority queue access, and OCR scanners.
           </p>
         </div>
         
-        <div className="w-full max-w-sm text-left space-y-3 bg-muted/30 p-6 rounded-xl border border-border/50">
-           <h4 className="font-semibold text-sm uppercase tracking-wider text-muted-foreground mb-4">Current Limits</h4>
-           <div className="flex items-center gap-3 text-sm">
-             <Check className="w-4 h-4 text-green-500" />
-             <span>Up to 5 MB per file</span>
-           </div>
-           <div className="flex items-center gap-3 text-sm">
-             <Check className="w-4 h-4 text-green-500" />
-             <span>3 Conversions per day</span>
-           </div>
-           <div className="flex items-center gap-3 text-sm">
-             <Check className="w-4 h-4 text-green-500" />
-             <span>Standard Processing Speed</span>
-           </div>
+        <div className="w-full max-w-md text-left space-y-3 bg-secondary/50 p-6 rounded-2xl border border-border">
+          <h4 className="font-semibold text-xs uppercase tracking-wider text-muted-foreground mb-4 font-mono">Current Tier Limits</h4>
+          
+          <div className="flex items-center gap-3 text-sm text-foreground">
+            <Check className="w-4 h-4 text-green-500 shrink-0" />
+            <span>Up to 15 MB per compiling batch</span>
+          </div>
+          
+          <div className="flex items-center gap-3 text-sm text-foreground">
+            <Check className="w-4 h-4 text-green-500 shrink-0" />
+            <span>3 PDF actions per 24-hour cycle</span>
+          </div>
+          
+          <div className="flex items-center gap-3 text-sm text-foreground">
+            <Check className="w-4 h-4 text-green-500 shrink-0" />
+            <span>Standard API processing speed</span>
+          </div>
         </div>
 
-        <button className="bg-primary text-primary-foreground hover:bg-primary/90 h-11 px-8 py-2 rounded-md font-medium transition-colors mt-4 opacity-50 cursor-not-allowed" disabled>
-          Upgrade to Pro
-        </button>
+        <div className="flex flex-col sm:flex-row gap-4 items-center pt-2 w-full justify-center">
+          <AppButton 
+            variant="primary" 
+            disabled 
+            className="w-full sm:w-auto min-w-[200px] opacity-50 cursor-not-allowed"
+          >
+            Upgrade to Pro
+          </AppButton>
+          <AppButton 
+            variant="secondary" 
+            disabled 
+            className="w-full sm:w-auto min-w-[200px] opacity-50 cursor-not-allowed"
+          >
+            View Billing History
+          </AppButton>
+        </div>
       </div>
     </div>
   );

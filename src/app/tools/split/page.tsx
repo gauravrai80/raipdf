@@ -9,6 +9,7 @@ import { Scissors, FileDown, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function SplitPdfPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -85,6 +86,7 @@ export default function SplitPdfPage() {
       setOutputUrl(url);
       setOutputFileName(file.name.replace(".pdf", "_split.pdf"));
       toast.success("PDF split successfully!");
+      recordHistory("Split PDF");
     } catch (error) {
       console.error(error);
       toast.error("An error occurred while splitting the PDF.");
@@ -129,14 +131,14 @@ export default function SplitPdfPage() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-panel rounded-3xl p-8 space-y-8"
+          className="glass-panel rounded-[20px] p-8 space-y-8 bg-card border border-border shadow-sm"
         >
-          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border/50">
+          <div className="flex items-center justify-between p-4 bg-secondary border border-border rounded-xl">
             <div className="flex items-center gap-3">
-              <Scissors className="w-6 h-6 text-purple-500" />
+              <Scissors className="w-6 h-6 text-primary" />
               <div>
-                <p className="font-medium">{file.name}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="font-medium text-foreground">{file.name}</p>
+                <p className="text-sm text-muted-foreground font-mono">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>
@@ -144,13 +146,13 @@ export default function SplitPdfPage() {
             <Button variant="ghost" onClick={reset}>Change File</Button>
           </div>
 
-          <div className="space-y-4">
-            <label className="text-sm font-medium">Pages to Extract</label>
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-foreground">Pages to Extract</label>
             <Input 
               placeholder="e.g. 1-5, 8, 11-13" 
               value={pageRange}
               onChange={(e) => setPageRange(e.target.value)}
-              className="bg-background/50 border-muted-foreground/20 focus-visible:ring-purple-500"
+              className="bg-card border-input focus-visible:ring-primary h-11"
             />
             <p className="text-xs text-muted-foreground">
               Enter page numbers and/or page ranges separated by commas.
@@ -158,7 +160,7 @@ export default function SplitPdfPage() {
           </div>
 
           <Button 
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white" 
+            className="w-full shadow-lg shadow-primary/10" 
             size="lg"
             onClick={handleSplit}
             disabled={isProcessing || !pageRange.trim()}
@@ -170,12 +172,12 @@ export default function SplitPdfPage() {
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="glass-panel rounded-3xl p-12 text-center space-y-6 flex flex-col items-center"
+          className="glass-panel rounded-[20px] p-12 text-center space-y-6 flex flex-col items-center bg-card border border-border shadow-md"
         >
-          <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-4">
-            <FileDown className="w-10 h-10 text-green-500" />
+          <div className="w-20 h-20 bg-primary/10 border border-primary/10 rounded-full flex items-center justify-center mb-4">
+            <FileDown className="w-10 h-10 text-primary" />
           </div>
-          <h2 className="text-2xl font-bold">Your PDF is ready!</h2>
+          <h2 className="text-2xl font-bold text-foreground">Your PDF is ready!</h2>
           <p className="text-muted-foreground">
             The pages you selected have been successfully extracted.
           </p>
@@ -183,7 +185,7 @@ export default function SplitPdfPage() {
           <div className="flex gap-4 mt-8">
             <Button 
               size="lg" 
-              className="bg-purple-600 hover:bg-purple-700 text-white min-w-[200px]"
+              className="shadow-lg shadow-primary/10 min-w-[200px]"
               render={<a href={outputUrl} download={outputFileName} />}
             >
               Download Split PDF

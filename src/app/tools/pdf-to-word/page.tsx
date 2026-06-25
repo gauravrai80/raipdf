@@ -7,6 +7,7 @@ import { FileText, FileDown, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function PdfToWordPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -45,6 +46,7 @@ export default function PdfToWordPage() {
       setOutputUrl(url);
       setOutputFileName(file.name.replace(".pdf", ".docx"));
       toast.success("PDF converted to Word successfully!");
+      recordHistory("PDF to Word");
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
@@ -105,7 +107,7 @@ export default function PdfToWordPage() {
           </div>
 
           <Button 
-            className="w-full bg-orange-600 hover:bg-orange-700 text-white" 
+            className="w-full" 
             size="lg"
             onClick={handleConvert}
             disabled={isProcessing}
@@ -135,7 +137,7 @@ export default function PdfToWordPage() {
           <div className="flex gap-4 mt-8">
             <Button 
               size="lg" 
-              className="bg-orange-600 hover:bg-orange-700 text-white min-w-[200px]"
+              className="min-w-[200px]"
               render={<a href={outputUrl} download={outputFileName} />}
             >
               Download Word Document

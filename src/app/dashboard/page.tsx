@@ -1,78 +1,234 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
-import { ToolCard } from "@/components/tool-card";
+"use client";
+
+import { useSession } from "next-auth/react";
+import { DashboardCard } from "@/components/ui/DashboardCard";
+import { AppButton } from "@/components/ui/AppButton";
+import { PageHeader } from "@/components/ui/PageHeader";
 import { 
-  Combine, Scissors, Minimize, FileText, Type, FileImage, FileLock2, LockOpen,
-  Image as ImageIcon, Trash2, Stamp, LayoutGrid, Replace, Edit3,
-  MessageSquare, FileSpreadsheet, ScanText, Layers, Hash, Wrench, RefreshCw, PenTool, AlignLeft, Languages
+  FileText, Sparkles, HardDrive, UploadCloud, ChevronRight,
+  Minimize, Combine, Split, Edit, Image, Lock, Unlock, Trash2, Type
 } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 
-export default async function DashboardPage() {
-  const session = await getServerSession(authOptions);
+const getOperationDetails = (op: string) => {
+  switch (op) {
+    case "Merge PDF":
+      return { icon: Combine, color: "text-blue-500 bg-blue-500/10 border-blue-500/20" };
+    case "Compress PDF":
+      return { icon: Minimize, color: "text-green-500 bg-green-500/10 border-green-500/20" };
+    case "Split PDF":
+      return { icon: Split, color: "text-amber-500 bg-amber-500/10 border-amber-500/20" };
+    case "Edit PDF":
+      return { icon: Edit, color: "text-indigo-500 bg-indigo-500/10 border-indigo-500/20" };
+    case "Add Images to PDF":
+    case "Images to PDF":
+    case "PDF to JPG":
+      return { icon: Image, color: "text-rose-500 bg-rose-500/10 border-rose-500/20" };
+    case "Add Watermark":
+      return { icon: FileText, color: "text-teal-500 bg-teal-500/10 border-teal-500/20" };
+    case "Extract PDF Pages":
+      return { icon: Sparkles, color: "text-purple-500 bg-purple-500/10 border-purple-500/20" };
+    case "Remove PDF Pages":
+      return { icon: Trash2, color: "text-red-500 bg-red-500/10 border-red-500/20" };
+    case "Protect PDF":
+      return { icon: Lock, color: "text-cyan-500 bg-cyan-500/10 border-cyan-500/20" };
+    case "Unlock PDF":
+      return { icon: Unlock, color: "text-violet-500 bg-violet-500/10 border-violet-500/20" };
+    case "Add Text to PDF":
+      return { icon: Type, color: "text-sky-500 bg-sky-500/10 border-sky-500/20" };
+    default:
+      return { icon: FileText, color: "text-muted-foreground bg-secondary border-border" };
+  }
+};
 
-  const tools = [
-    // Active Tools
-    { title: "Merge PDF", description: "Combine multiple PDF files or pages into one seamless document.", icon: <Combine className="h-7 w-7" />, href: "/tools/merge", color: "blue", active: true },
-    { title: "Split PDF", description: "Separate one page or a whole set for easy conversion.", icon: <Scissors className="h-7 w-7" />, href: "/tools/split", color: "purple", active: true },
-    { title: "Compress PDF", description: "Reduce file size while optimizing for maximal PDF quality.", icon: <Minimize className="h-7 w-7" />, href: "/tools/compress", color: "green", active: true },
-    { title: "PDF to Word", description: "Convert your PDFs to editable DOCX documents.", icon: <FileText className="h-7 w-7" />, href: "/tools/pdf-to-word", color: "orange", active: true },
-    { title: "Edit PDF", description: "Add text, images, shapes or freehand annotations.", icon: <Type className="h-7 w-7" />, href: "/tools/edit", color: "yellow", active: true },
-    { title: "PDF to JPG", description: "Convert each PDF page into a JPG or extract all images.", icon: <FileImage className="h-7 w-7" />, href: "/tools/pdf-to-jpg", color: "red", active: true },
-    { title: "Word to PDF", description: "Convert DOC and DOCX files into PDF.", icon: <FileText className="h-7 w-7" />, href: "/tools/word-to-pdf", color: "blue", active: true },
-    { title: "PPT to PDF", description: "Convert Powerpoint presentations to PDF.", icon: <LayoutGrid className="h-7 w-7" />, href: "/tools/ppt-to-pdf", color: "orange", active: true },
-    { title: "Images to PDF", description: "Convert JPG, PNG, and more to PDF.", icon: <ImageIcon className="h-7 w-7" />, href: "/tools/images-to-pdf", color: "green", active: true },
-    { title: "Remove Pages", description: "Remove pages from your PDF file.", icon: <Trash2 className="h-7 w-7" />, href: "/tools/remove-pages", color: "red", active: true },
-    { title: "Extract Pages", description: "Extract specific pages from your PDF.", icon: <Replace className="h-7 w-7" />, href: "/tools/extract-pages", color: "purple", active: true },
-    { title: "Add Watermark", description: "Stamp an image or text over your PDF in seconds.", icon: <Stamp className="h-7 w-7" />, href: "/tools/watermark", color: "blue", active: true },
-    { title: "Protect PDF", description: "Encrypt your PDF with a password.", icon: <FileLock2 className="h-7 w-7" />, href: "/tools/protect", color: "blue", active: true },
-    { title: "Unlock PDF", description: "Remove PDF password security.", icon: <LockOpen className="h-7 w-7" />, href: "/tools/unlock", color: "purple", active: true },
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
 
-    // Inactive Tools
-    { title: "Add Images", description: "Insert images into your PDF.", icon: <ImageIcon className="h-7 w-7" />, href: "/tools/add-images", color: "green", active: true },
-    { title: "Add Text", description: "Add text boxes to your PDF.", icon: <Type className="h-7 w-7" />, href: "/tools/add-text", color: "yellow", active: true },
-    { title: "Annotate", description: "Highlight, underline, and strikeout text.", icon: <Edit3 className="h-7 w-7" />, href: "#", color: "blue", active: false },
-    { title: "Chat with PDF", description: "Ask questions and chat with your document.", icon: <MessageSquare className="h-7 w-7" />, href: "#", color: "purple", active: false },
-    { title: "Excel to PDF", description: "Convert spreadsheets to PDF.", icon: <FileSpreadsheet className="h-7 w-7" />, href: "/tools/excel-to-pdf", color: "green", active: true },
-    { title: "OCR PDF", description: "Make text in scanned PDFs searchable.", icon: <ScanText className="h-7 w-7" />, href: "#", color: "blue", active: false },
-    { title: "Organize PDF", description: "Sort, add and delete PDF pages.", icon: <Layers className="h-7 w-7" />, href: "#", color: "orange", active: false },
-    { title: "Page Numbers", description: "Add page numbers into PDFs.", icon: <Hash className="h-7 w-7" />, href: "#", color: "purple", active: false },
+interface HistoryEntry {
+  id: string;
+  userId: string;
+  operation: string;
+  date: string;
+}
 
-    { title: "Repair PDF", description: "Repair a damaged PDF.", icon: <Wrench className="h-7 w-7" />, href: "#", color: "blue", active: false },
-    { title: "Rotate PDF", description: "Rotate your PDFs the way you need them.", icon: <RefreshCw className="h-7 w-7" />, href: "#", color: "purple", active: false },
-    { title: "Sign PDF", description: "Create a signature and sign PDFs.", icon: <PenTool className="h-7 w-7" />, href: "#", color: "blue", active: false },
-    { title: "Summarize PDF", description: "Get a summary of your document.", icon: <AlignLeft className="h-7 w-7" />, href: "#", color: "orange", active: false },
-    { title: "Translate PDF", description: "Translate your PDF into other languages.", icon: <Languages className="h-7 w-7" />, href: "#", color: "green", active: false },
+export default function DashboardPage() {
+  const { data: session } = useSession();
+  const router = useRouter();
+  const [history, setHistory] = useState<HistoryEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchHistory() {
+      if (!session?.user?.id) return;
+      try {
+        const res = await fetch("/api/history");
+        if (res.ok) {
+          const data = await res.json();
+          setHistory(data.history || []);
+        }
+      } catch (err) {
+        console.error("Failed to fetch history:", err);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchHistory();
+  }, [session]);
+
+  const favorites = [
+    { title: "AI Summarize", desc: "Extract key points", href: "/tools", icon: <Sparkles className="w-5 h-5 text-purple-500" /> },
+    { title: "Compress PDF", desc: "Reduce file size", href: "/tools/compress", icon: <Minimize className="w-5 h-5 text-green-500" /> },
+    { title: "Merge PDFs", desc: "Combine documents", href: "/tools/merge", icon: <Combine className="w-5 h-5 text-blue-500" /> }
   ];
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 animate-fade-in">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">
-          Welcome back, {session?.user?.name || "User"}
-        </h1>
-        <p className="text-muted-foreground">
-          Select a tool below to start processing your PDFs.
-        </p>
+    <div className="w-full max-w-7xl mx-auto space-y-8 animate-fade-in">
+      <PageHeader 
+        title={`Welcome back, ${session?.user?.name || "User"}`}
+        description="Here is an overview of your document workspace today."
+      />
+
+      {/* Stats Cards Bento Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <DashboardCard 
+          title="Recent PDFs" 
+          value={loading ? "..." : history.length.toString()} 
+          description="Total operations completed"
+          icon={<FileText className="w-5 h-5 text-primary" />}
+        />
+        
+        <DashboardCard 
+          title="AI Actions" 
+          value="0" 
+          description="Summaries & translation operations"
+          icon={<Sparkles className="w-5 h-5 text-purple-500" />}
+        />
+
+        <div className="glass-panel rounded-[20px] p-6 bg-card border border-border shadow-[0_4px_24px_-4px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:shadow-[0_8px_32px_rgba(0,0,0,0.05)] hover:border-primary/10 transition-all duration-300 relative overflow-hidden">
+          <div className="flex justify-between items-start mb-4">
+            <span className="text-sm font-medium text-muted-foreground">Storage</span>
+            <div className="p-2 rounded-xl bg-secondary text-muted-foreground border border-border">
+              <HardDrive className="w-5 h-5" />
+            </div>
+          </div>
+          <div className="space-y-1">
+            <h3 className="text-3xl font-bold text-foreground tracking-tight">0.0 GB</h3>
+            <p className="text-xs text-muted-foreground leading-normal">0% of 10 GB limit used</p>
+            <div className="w-full bg-secondary h-2 rounded-full mt-3 overflow-hidden">
+              <div className="bg-primary h-full rounded-full transition-all duration-500" style={{ width: "0%" }} />
+            </div>
+          </div>
+        </div>
+
+        <div 
+          onClick={() => router.push("/tools/merge")}
+          className="bg-primary/5 hover:bg-primary/10 rounded-[20px] p-6 border border-primary/20 shadow-[0_4px_24px_-4px_rgba(220,38,38,0.02)] flex flex-col justify-between items-start cursor-pointer transition-colors duration-250 group"
+        >
+          <div className="p-3 bg-primary text-primary-foreground rounded-2xl shadow-sm border border-primary/15">
+            <UploadCloud className="w-6 h-6" />
+          </div>
+          <div className="w-full flex items-center justify-between mt-6">
+            <span className="text-sm font-semibold text-primary group-hover:translate-x-1 transition-transform duration-200">
+              Upload New PDF
+            </span>
+            <ChevronRight className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform duration-200" />
+          </div>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-        {tools.map((tool, index) => (
-          <ToolCard 
-            key={index}
-            title={tool.title} 
-            description={tool.description}
-            icon={tool.icon}
-            href={tool.href}
-            color={tool.color as "blue" | "purple" | "green" | "orange" | "red" | "yellow"}
-            isComingSoon={!tool.active}
-          />
-        ))}
-      </div>
+      {/* Main Layout Area */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+        
+        {/* Recent Files Panel */}
+        <div className="lg:col-span-2 bg-card rounded-[20px] border border-border shadow-sm overflow-hidden flex flex-col">
+          <div className="px-6 py-4 border-b border-border flex items-center justify-between bg-secondary/30">
+            <h3 className="text-sm font-semibold text-foreground">Recent Activity</h3>
+            <Link href="/dashboard/history">
+              <AppButton variant="ghost" size="sm" className="text-xs">View All</AppButton>
+            </Link>
+          </div>
+          
+          <div className="p-6 flex flex-col gap-3">
+            {loading ? (
+              <div className="py-8 text-center text-sm text-muted-foreground animate-pulse">
+                Loading history...
+              </div>
+            ) : history.length === 0 ? (
+              <div className="py-8 text-center text-sm text-muted-foreground">
+                No recent activity. Try using some tools!
+              </div>
+            ) : (
+              history.slice(0, 5).map((item, idx) => {
+                const details = getOperationDetails(item.operation);
+                const Icon = details.icon;
+                return (
+                  <div 
+                    key={item.id || idx}
+                    className="flex flex-col sm:flex-row sm:items-center justify-between p-4 border border-border rounded-xl bg-card hover:bg-secondary/40 transition-colors duration-150 gap-4 animate-fade-in"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 border ${details.color}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-medium text-foreground truncate max-w-sm">{item.operation}</p>
+                        <p className="text-xs text-muted-foreground mt-0.5">{formatDate(item.date)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3 justify-between sm:justify-end">
+                      <span className="text-xs text-muted-foreground font-mono">Completed</span>
+                      <span className="h-2.5 w-2.5 rounded-full bg-green-500" />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
 
-      <div className="mt-12">
-        <h2 className="text-2xl font-semibold mb-6">Recent Files</h2>
-        <div className="glass-panel rounded-2xl p-8 text-center border-dashed border-2 border-muted-foreground/20">
-          <p className="text-muted-foreground">No recent files found. Upload a file to get started.</p>
+        {/* Favorite Tools Widget */}
+        <div className="bg-card rounded-[20px] border border-border shadow-sm flex flex-col">
+          <div className="px-6 py-4 border-b border-border bg-secondary/30">
+            <h3 className="text-sm font-semibold text-foreground">Favorite Tools</h3>
+          </div>
+          
+          <div className="p-6 flex flex-col gap-1.5 flex-1">
+            {favorites.map((tool, idx) => (
+              <Link 
+                key={idx} 
+                href={tool.href}
+                className="flex items-center justify-between p-3.5 rounded-xl border border-transparent hover:border-border hover:bg-secondary/30 transition-all duration-200 group"
+              >
+                <div className="flex items-center gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-secondary border border-border flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-200">
+                    {tool.icon}
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors">{tool.title}</p>
+                    <p className="text-xs text-muted-foreground font-mono mt-0.5">{tool.desc}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-muted-foreground opacity-0 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-200" />
+              </Link>
+            ))}
+          </div>
+
+          <div className="p-4 border-t border-border mt-auto">
+            <Link href="/tools" className="w-full">
+              <AppButton variant="secondary" className="w-full justify-center">
+                Explore All Tools
+              </AppButton>
+            </Link>
+          </div>
         </div>
       </div>
     </div>

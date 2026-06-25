@@ -9,6 +9,7 @@ import { LockOpen, FileDown, ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function UnlockPdfPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -53,6 +54,7 @@ export default function UnlockPdfPage() {
       setOutputUrl(url);
       setOutputFileName(file.name.replace(".pdf", "_unlocked.pdf"));
       toast.success("PDF unlocked successfully!");
+      recordHistory("Unlock PDF");
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
@@ -129,7 +131,7 @@ export default function UnlockPdfPage() {
           </div>
 
           <Button 
-            className="w-full bg-purple-600 hover:bg-purple-700 text-white" 
+            className="w-full" 
             size="lg"
             onClick={handleUnlock}
             disabled={isProcessing || !password}
@@ -152,9 +154,9 @@ export default function UnlockPdfPage() {
           </p>
           
           <div className="flex gap-4 mt-8">
-            <Button 
+             <Button 
               size="lg" 
-              className="bg-purple-600 hover:bg-purple-700 text-white min-w-[200px]"
+              className="min-w-[200px]"
               render={<a href={outputUrl} download={outputFileName} />}
             >
               Download Unlocked PDF

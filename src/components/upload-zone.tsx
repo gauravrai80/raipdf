@@ -3,8 +3,8 @@
 import { useCallback, useState } from "react";
 import { useDropzone, FileRejection } from "react-dropzone";
 import { motion, AnimatePresence } from "framer-motion";
-import { UploadCloud, File, X, Loader2, AlertCircle } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { UploadCloud, FileText, X, Loader2, AlertCircle, Eye, ArrowRight, Lock } from "lucide-react";
+import { AppButton } from "@/components/ui/AppButton";
 import { cn } from "@/lib/utils";
 
 interface UploadZoneProps {
@@ -15,6 +15,7 @@ interface UploadZoneProps {
   isProcessing?: boolean;
   title?: string;
   description?: string;
+  actionLabel?: string;
 }
 
 export function UploadZone({
@@ -24,7 +25,8 @@ export function UploadZone({
   accept = { "application/pdf": [".pdf"] },
   isProcessing = false,
   title = "Drop your files here",
-  description = "Upload from your computer, Google Drive, or Dropbox.",
+  description = "or click to browse your files",
+  actionLabel = "Continue to Process",
 }: UploadZoneProps) {
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -78,95 +80,143 @@ export function UploadZone({
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
   };
 
+  const moveFile = (index: number, direction: "up" | "down") => {
+    const nextIndex = direction === "up" ? index - 1 : index + 1;
+    if (nextIndex < 0 || nextIndex >= selectedFiles.length) return;
+    const updated = [...selectedFiles];
+    const temp = updated[index];
+    updated[index] = updated[nextIndex];
+    updated[nextIndex] = temp;
+    setSelectedFiles(updated);
+  };
+
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-8">
+    <div className="w-full max-w-3xl mx-auto">
       {selectedFiles.length === 0 ? (
         <div
           {...getRootProps()}
           className={cn(
-            "relative group flex flex-col items-center justify-center w-full h-80 rounded-3xl border-2 border-dashed transition-all duration-300 cursor-pointer overflow-hidden glass",
+            "relative group flex flex-col items-center justify-center w-full min-h-[320px] rounded-2xl border-2 border-dashed transition-all duration-300 cursor-pointer overflow-hidden p-8",
             isDragActive 
-              ? "border-[var(--neon-blue)] bg-[var(--neon-blue)]/5 shadow-[0_0_30px_rgba(14,165,233,0.2)]" 
-              : "border-muted-foreground/25 hover:border-[var(--neon-purple)]/50 hover:bg-muted/50"
+              ? "border-primary bg-primary/5 shadow-[0_0_30px_rgba(220,38,38,0.1)]" 
+              : "border-border bg-card hover:border-primary/50 hover:bg-primary/5"
           )}
         >
-          <div className="absolute inset-0 bg-gradient-to-br from-[var(--neon-blue)]/10 to-[var(--neon-purple)]/10 opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent to-secondary/20 pointer-events-none" />
           <input {...getInputProps()} />
           
-          <motion.div 
-            initial={{ scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            className="flex flex-col items-center justify-center pt-5 pb-6 text-center z-10"
-          >
-            <div className="h-20 w-20 bg-gradient-to-br from-[var(--neon-blue)] to-[var(--neon-purple)] rounded-2xl flex items-center justify-center mb-6 shadow-xl group-hover:scale-110 transition-transform duration-300">
-              <UploadCloud className="w-10 h-10 text-white" />
+          <div className="flex flex-col items-center justify-center text-center z-10">
+            <div className="h-20 w-20 bg-secondary dark:bg-zinc-800 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/10 transition-all duration-300">
+              <UploadCloud className="w-10 h-10 text-muted-foreground group-hover:text-primary transition-colors" />
             </div>
-            <p className="mb-2 text-2xl font-bold">{title}</p>
-            <p className="text-muted-foreground mb-6">{description}</p>
-            <Button variant="outline" className="glass border-[var(--glass-border)] pointer-events-none">
-              Browse Files
-            </Button>
-          </motion.div>
+            <p className="mb-1 text-xl font-semibold text-foreground">{title}</p>
+            <p className="text-muted-foreground text-sm mb-6">{description}</p>
+            <AppButton variant="secondary" className="pointer-events-none">
+              Choose File
+            </AppButton>
+          </div>
         </div>
       ) : (
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
+        <div className="glass-panel rounded-2xl p-6 md:p-10 flex flex-col gap-6 bg-card border border-border">
+          {/* Header */}
+          <div className="flex justify-between items-end border-b border-border pb-4">
+            <div>
+              <h2 className="text-xl font-semibold text-foreground">{selectedFiles.length} {selectedFiles.length === 1 ? "File" : "Files"} Ready</h2>
+              <p className="text-sm text-muted-foreground mt-1">Total size: {formatFileSize(selectedFiles.reduce((acc, f) => acc + f.size, 0))}</p>
+            </div>
+            {selectedFiles.length < maxFiles && (
+              <div {...getRootProps()} className="cursor-pointer">
+                <input {...getInputProps()} />
+                <AppButton variant="secondary" size="sm" className="gap-1">
+                  Add More
+                </AppButton>
+              </div>
+            )}
+          </div>
+
+          {/* List */}
+          <div className="flex flex-col gap-2">
             <AnimatePresence>
               {selectedFiles.map((file, index) => (
                 <motion.div
                   key={`${file.name}-${index}`}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.9 }}
-                  className="glass-panel rounded-xl p-4 flex flex-col items-center justify-center text-center relative group"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  className="bg-card hover:bg-secondary border border-border rounded-xl p-4 flex items-center justify-between group transition-all duration-200"
                 >
-                  <button
-                    onClick={(e) => { e.stopPropagation(); removeFile(index); }}
-                    className="absolute top-2 right-2 p-1.5 bg-destructive/10 text-destructive rounded-full opacity-0 group-hover:opacity-100 transition-opacity hover:bg-destructive hover:text-white"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                  <File className="w-12 h-12 text-[var(--neon-blue)] mb-3" />
-                  <p className="font-medium text-sm w-full truncate px-2" title={file.name}>
-                    {file.name}
-                  </p>
-                  <p className="text-xs text-muted-foreground mt-1">
-                    {formatFileSize(file.size)}
-                  </p>
+                  <div className="flex items-center gap-4 flex-grow min-w-0">
+                    <div className="flex flex-col gap-1 text-muted-foreground">
+                      <button 
+                        onClick={() => moveFile(index, "up")}
+                        disabled={index === 0}
+                        className="p-0.5 hover:text-foreground disabled:opacity-20 transition-opacity"
+                        title="Move up"
+                      >
+                        ▲
+                      </button>
+                      <button 
+                        onClick={() => moveFile(index, "down")}
+                        disabled={index === selectedFiles.length - 1}
+                        className="p-0.5 hover:text-foreground disabled:opacity-20 transition-opacity"
+                        title="Move down"
+                      >
+                        ▼
+                      </button>
+                    </div>
+
+                    <div className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                      <FileText className="w-5 h-5" />
+                    </div>
+
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-sm font-medium text-foreground truncate max-w-md" title={file.name}>
+                        {file.name}
+                      </span>
+                      <span className="text-xs text-muted-foreground font-mono">
+                        {formatFileSize(file.size)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1">
+                    <button 
+                      onClick={() => removeFile(index)}
+                      className="p-2 text-muted-foreground hover:text-destructive hover:bg-destructive/10 rounded-lg transition-colors"
+                      title="Remove file"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
                 </motion.div>
               ))}
-              
-              {selectedFiles.length < maxFiles && (
-                <div
-                  {...getRootProps()}
-                  className="rounded-xl p-4 flex flex-col items-center justify-center text-center border-2 border-dashed border-muted-foreground/25 hover:border-[var(--neon-blue)]/50 hover:bg-muted/50 cursor-pointer min-h-[140px] transition-colors"
-                >
-                  <input {...getInputProps()} />
-                  <div className="h-10 w-10 bg-muted rounded-full flex items-center justify-center mb-2">
-                    <UploadCloud className="w-5 h-5 text-muted-foreground" />
-                  </div>
-                  <p className="text-sm font-medium">Add more files</p>
-                </div>
-              )}
             </AnimatePresence>
           </div>
 
-          <div className="flex justify-end">
-            <Button 
-              size="lg" 
-              onClick={handleProcess} 
-              disabled={isProcessing || selectedFiles.length === 0}
-              className="bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)] transition-all min-w-[200px]"
+          {/* Action Trigger */}
+          <div className="mt-4 flex flex-col items-center border-t border-border pt-6">
+            <AppButton 
+              size="lg"
+              onClick={handleProcess}
+              disabled={isProcessing}
+              className="w-full md:w-auto min-w-[240px] gap-2"
             >
               {isProcessing ? (
                 <>
-                  <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                  <Loader2 className="w-5 h-5 animate-spin" />
                   Processing...
                 </>
               ) : (
-                "Continue to Process"
+                <>
+                  <span>{actionLabel}</span>
+                  <ArrowRight className="w-5 h-5" />
+                </>
               )}
-            </Button>
+            </AppButton>
+            <p className="text-xs font-mono text-muted-foreground mt-4 flex items-center gap-1.5 justify-center">
+              <Lock className="w-3.5 h-3.5" />
+              Files are securely processed and deleted after 1 hour.
+            </p>
           </div>
         </div>
       )}
@@ -175,10 +225,10 @@ export function UploadZone({
         <motion.div 
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="p-4 bg-destructive/10 border border-destructive/20 text-destructive rounded-xl flex items-center gap-3"
+          className="mt-4 p-4 bg-destructive/10 border border-destructive/20 text-destructive rounded-xl flex items-center gap-3"
         >
-          <AlertCircle className="w-5 h-5" />
-          <p>{error}</p>
+          <AlertCircle className="w-5 h-5 shrink-0" />
+          <p className="text-sm">{error}</p>
         </motion.div>
       )}
     </div>

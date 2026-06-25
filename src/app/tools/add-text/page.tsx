@@ -8,6 +8,7 @@ import { Type, FileDown, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function AddTextPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -76,6 +77,7 @@ export default function AddTextPage() {
       setOutputUrl(url);
       setOutputFileName(file.name.replace(".pdf", "_with_text.pdf"));
       toast.success("Text added successfully!");
+      recordHistory("Add Text to PDF");
     } catch (error) {
       console.error(error);
       toast.error("Failed to add text to PDF.");

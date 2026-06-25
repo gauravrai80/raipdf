@@ -1,244 +1,338 @@
-import { Button } from "@/components/ui/button";
+"use client";
+
+import Link from "next/link";
+import { AppButton } from "@/components/ui/AppButton";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { ToolCard } from "@/components/tool-card";
-import Link from "next/link";
+import { ToolCard } from "@/components/ui/ToolCard";
+import { motion } from "framer-motion";
 import { 
   ArrowRight, 
-  CheckCircle2, 
   Combine, 
-  FileImage, 
-  FileLock2, 
-  FileText, 
-  FileUp, 
-  LockOpen, 
   Minimize, 
-  Scissors, 
-  Sparkles, 
-  Type
+  FileText, 
+  Type, 
+  Sparkles,
+  Shield, 
+  Zap, 
+  MessageSquare,
+  HelpCircle,
+  FileUp,
+  Fingerprint
 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 export default function Home() {
+  const router = useRouter();
+
   return (
     <>
       <Navbar />
-      <main className="flex-1 flex flex-col items-center">
+      <main className="flex-1 flex flex-col items-center w-full">
         {/* Hero Section */}
-        <section className="w-full pt-24 pb-32 px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center relative overflow-hidden">
-          {/* Background Glows */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-[var(--neon-blue)]/20 rounded-full blur-[120px] -z-10 mix-blend-screen pointer-events-none" />
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/4 -translate-y-1/4 w-[500px] h-[500px] bg-[var(--neon-purple)]/20 rounded-full blur-[100px] -z-10 mix-blend-screen pointer-events-none" />
+        <section className="w-full max-w-7xl mx-auto px-6 lg:px-8 pt-32 pb-24 flex flex-col items-center text-center relative overflow-hidden">
+          {/* Subtle Background Glows */}
+          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[120px] -z-10 pointer-events-none" />
+
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary text-primary text-xs font-semibold uppercase tracking-wider mb-8"
+          >
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>Meet the future of PDF editing</span>
+          </motion.div>
           
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass border-[var(--glass-border)] mb-8 animate-fade-in">
-            <Sparkles className="h-4 w-4 text-[var(--neon-purple)]" />
-            <span className="text-sm font-medium">Meet the future of PDF editing</span>
-          </div>
+          <motion.h1 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="text-5xl md:text-7xl font-extrabold tracking-tight max-w-4xl mb-6 leading-[1.05] text-foreground"
+          >
+            Your intelligent workspace for <span className="text-primary">every PDF.</span>
+          </motion.h1>
           
-          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tight max-w-4xl mb-6 leading-tight">
-            All your PDF tools in one <span className="text-gradient">beautiful</span> workspace
-          </h1>
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10 leading-relaxed"
+          >
+            Edit, convert, compress and understand documents faster with AI-powered PDF tools designed for professional workflows.
+          </motion.p>
           
-          <p className="text-xl text-muted-foreground max-w-2xl mb-10 leading-relaxed">
-            Merge, convert, compress, edit and secure PDFs with powerful tools built for modern workflows. Experience unparalleled speed and security.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto items-center justify-center"
+          >
+            <Link href="/login?tab=register" className="w-full sm:w-auto">
+              <AppButton size="lg" className="w-full sm:w-auto min-w-[200px] shadow-lg shadow-primary/15 hover:shadow-primary/25 hover:-translate-y-0.5 duration-200">
+                Start for Free
+              </AppButton>
+            </Link>
             <Link href="/tools" className="w-full sm:w-auto">
-              <Button size="lg" className="w-full sm:w-auto text-base h-12 px-8 bg-foreground text-background hover:bg-foreground/90 shadow-[0_0_20px_rgba(255,255,255,0.1)] dark:shadow-[0_0_20px_rgba(255,255,255,0.2)] transition-all group">
-                Explore Tools <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-              </Button>
+              <AppButton variant="secondary" size="lg" className="w-full sm:w-auto min-w-[200px]">
+                Explore Tools
+              </AppButton>
             </Link>
-            <Link href="/pricing" className="w-full sm:w-auto">
-              <Button size="lg" variant="outline" className="w-full sm:w-auto text-base h-12 px-8 glass border-[var(--glass-border)] hover:bg-muted/50 transition-all">
-                View Pricing
-              </Button>
-            </Link>
-          </div>
+          </motion.div>
+
+          {/* Hero Upload/Workspace Visual Area Mock */}
+          <motion.div 
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.4 }}
+            className="mt-20 w-full max-w-4xl"
+          >
+            <div 
+              onClick={() => router.push("/tools/merge")}
+              className="bg-card border-2 border-dashed border-border rounded-2xl p-16 flex flex-col items-center justify-center transition-all duration-300 hover:border-primary/50 hover:bg-primary/5 group cursor-pointer shadow-sm relative overflow-hidden"
+            >
+              <div className="absolute inset-0 bg-gradient-to-b from-transparent to-secondary/20 pointer-events-none" />
+              <div className="h-20 w-20 bg-secondary dark:bg-zinc-800 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/10 transition-all duration-300">
+                <FileUp className="h-10 w-10 text-muted-foreground group-hover:text-primary transition-colors" />
+              </div>
+              <h3 className="text-2xl font-bold text-foreground mb-2">Drop your PDF files here</h3>
+              <p className="text-muted-foreground text-sm mb-6">or click to browse your files</p>
+              <AppButton variant="secondary" className="group-hover:border-primary group-hover:text-primary transition-colors">
+                Choose File
+              </AppButton>
+            </div>
+          </motion.div>
         </section>
 
-        {/* Popular Tools Section */}
-        <section className="w-full py-24 px-4 sm:px-6 lg:px-8 bg-muted/30 border-y border-[var(--glass-border)] relative">
-          <div className="container mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-3xl font-bold mb-4">Most Popular Tools</h2>
-              <p className="text-muted-foreground">Everything you need to manage your PDF documents efficiently.</p>
+        {/* Popular Tools Bento-Grid Section */}
+        <section className="w-full bg-secondary/50 dark:bg-zinc-900/30 py-24 border-t border-border">
+          <div className="max-w-7xl mx-auto px-6 lg:px-8">
+            <div className="text-center md:text-left mb-16">
+              <h2 className="text-3xl font-bold text-foreground mb-2">Powerful tools, simple workflow.</h2>
+              <p className="text-muted-foreground">Everything you need to manage your documents in one place.</p>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 max-w-7xl mx-auto">
-              <ToolCard 
-                title="Merge PDF" 
-                description="Combine multiple PDF files or pages into one seamless document."
-                icon={<Combine className="h-7 w-7" />}
-                href="/tools/merge"
-                color="blue"
-                isPopular
-              />
-              <ToolCard 
-                title="Split PDF" 
-                description="Separate one page or a whole set for easy conversion into independent PDF files."
-                icon={<Scissors className="h-7 w-7" />}
-                href="/tools/split"
-                color="purple"
-              />
-              <ToolCard 
-                title="Compress PDF" 
-                description="Reduce file size while optimizing for maximal PDF quality."
-                icon={<Minimize className="h-7 w-7" />}
-                href="/tools/compress"
-                color="green"
-                isPopular
-              />
-              <ToolCard 
-                title="PDF to Word" 
-                description="Convert your PDFs to editable DOCX documents with incredible accuracy."
-                icon={<FileText className="h-7 w-7" />}
-                href="/tools/pdf-to-word"
-                color="orange"
-                isPopular
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <ToolCard 
                 title="Edit PDF" 
                 description="Add text, images, shapes or freehand annotations to a PDF document."
-                icon={<Type className="h-7 w-7" />}
+                icon={<Type className="h-6 w-6" />}
                 href="/tools/edit"
                 color="yellow"
               />
               <ToolCard 
-                title="PDF to JPG" 
-                description="Convert each PDF page into a JPG or extract all images contained in a PDF."
-                icon={<FileImage className="h-7 w-7" />}
-                href="/tools/pdf-to-jpg"
-                color="red"
-              />
-              <ToolCard 
-                title="Protect PDF" 
-                description="Encrypt your PDF with a password to prevent unauthorized access."
-                icon={<FileLock2 className="h-7 w-7" />}
-                href="/tools/protect"
+                title="Merge PDF" 
+                description="Combine multiple PDFs and images into a single document."
+                icon={<Combine className="h-6 w-6" />}
+                href="/tools/merge"
                 color="blue"
               />
               <ToolCard 
-                title="Unlock PDF" 
-                description="Remove PDF password security, giving you the freedom to use your PDFs."
-                icon={<LockOpen className="h-7 w-7" />}
-                href="/tools/unlock"
+                title="Chat with PDF" 
+                description="Ask questions, extract data, and summarize documents instantly."
+                icon={<MessageSquare className="h-6 w-6" />}
+                href="/tools"
                 color="purple"
+                isPopular
+              />
+              <ToolCard 
+                title="Compress PDF" 
+                description="Reduce file size while optimizing for maximal PDF quality."
+                icon={<Minimize className="h-6 w-6" />}
+                href="/tools/compress"
+                color="green"
               />
             </div>
 
-            <div className="mt-16 text-center">
+            <div className="mt-12 text-center">
               <Link href="/tools">
-                <Button variant="ghost" className="text-[var(--neon-blue)] hover:text-[var(--neon-blue)] hover:bg-[var(--neon-blue)]/10">
-                  View all 20+ tools <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
+                <AppButton variant="ghost" className="text-primary hover:text-primary hover:bg-primary/5 font-semibold gap-1">
+                  View all 20+ tools <ArrowRight className="h-4 w-4" />
+                </AppButton>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Features Section */}
-        <section className="w-full py-24 px-4 sm:px-6 lg:px-8">
-          <div className="container mx-auto max-w-5xl">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div>
-                <h2 className="text-3xl md:text-4xl font-bold mb-6">Designed for speed, built for security.</h2>
-                <p className="text-lg text-muted-foreground mb-8">
-                  We process files on our secure servers using end-to-end encryption. All documents are automatically deleted within 2 hours of processing.
-                </p>
-                <ul className="space-y-4">
-                  {[
-                    "Lightning fast processing",
-                    "Bank-grade 256-bit SSL Encryption",
-                    "Works on any device or OS",
-                    "No watermarks on your files",
-                    "Batch processing for Pro users"
-                  ].map((feature, i) => (
-                    <li key={i} className="flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 text-green-500" />
-                      <span className="font-medium">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-tr from-[var(--neon-blue)] to-[var(--neon-purple)] rounded-3xl blur-[80px] opacity-20 -z-10" />
-                <div className="glass-panel rounded-3xl p-8 aspect-square flex flex-col justify-center items-center text-center">
-                  <div className="h-24 w-24 bg-gradient-to-br from-[var(--neon-blue)] to-[var(--neon-purple)] rounded-2xl flex items-center justify-center mb-6 shadow-2xl">
-                    <FileUp className="h-12 w-12 text-white" />
+        {/* Features / Security Section */}
+        <section className="w-full py-24 max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="space-y-6">
+              <h2 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+                Designed for speed, built for security.
+              </h2>
+              <p className="text-lg text-muted-foreground leading-relaxed">
+                We process files on secure servers using end-to-end encryption. All documents are automatically deleted within 1 hour of processing to guarantee your absolute privacy.
+              </p>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
+                <div className="flex gap-3">
+                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                    <Zap className="h-5 w-5" />
                   </div>
-                  <h3 className="text-2xl font-bold mb-2">Drop your files here</h3>
-                  <p className="text-muted-foreground">Upload from your computer, Google Drive, or Dropbox.</p>
+                  <div>
+                    <h4 className="font-semibold text-foreground">Lightning Speed</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Processed in seconds using optimized engines.</p>
+                  </div>
                 </div>
+                
+                <div className="flex gap-3">
+                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                    <Shield className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-foreground">Bank-Grade Protection</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Secure 256-bit SSL encryption on all actions.</p>
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                    <Fingerprint className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-foreground">Strict Privacy</h4>
+                    <p className="text-sm text-muted-foreground mt-1">No file indexing. Complete removal after 60 mins.</p>
+                  </div>
+                </div>
+
+                <div className="flex gap-3">
+                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
+                    <Sparkles className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h4 className="font-semibold text-foreground">Premium Quality</h4>
+                    <p className="text-sm text-muted-foreground mt-1">No watermarks or compression artifacts.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="relative">
+              <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent rounded-3xl blur-[85px] opacity-30 -z-10" />
+              <div className="glass-panel rounded-3xl p-10 border border-border bg-card flex flex-col justify-center items-center text-center aspect-[4/3] shadow-md">
+                <div className="h-20 w-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6 shadow-sm border border-primary/10">
+                  <Combine className="h-10 w-10" />
+                </div>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Workspace Preview</h3>
+                <p className="text-muted-foreground max-w-sm mb-6 text-sm">
+                  Drag and drop files to rearrange sheets, merge instantly, and edit text on-the-fly.
+                </p>
+                <Link href="/tools/merge">
+                  <AppButton variant="secondary" className="shadow-sm">Try Workspace</AppButton>
+                </Link>
               </div>
             </div>
           </div>
         </section>
 
-        {/* Pricing Section */}
-        <section id="pricing" className="w-full py-24 px-4 sm:px-6 lg:px-8 bg-muted/30 border-t border-[var(--glass-border)]">
-          <div className="container mx-auto max-w-5xl">
+        {/* Pricing Quick Preview */}
+        <section className="w-full bg-secondary/50 dark:bg-zinc-900/30 py-24 border-t border-border">
+          <div className="max-w-5xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-16">
-              <h2 className="text-3xl font-bold mb-4">Simple, transparent pricing</h2>
+              <h2 className="text-3xl font-bold text-foreground mb-2">Simple, transparent pricing</h2>
               <p className="text-muted-foreground">Start for free, upgrade when you need more power.</p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
               {/* Free Plan */}
-              <div className="glass-panel rounded-3xl p-8 flex flex-col">
-                <h3 className="text-2xl font-semibold mb-2">Free</h3>
-                <div className="text-4xl font-bold mb-6">$0<span className="text-lg font-normal text-muted-foreground">/month</span></div>
-                <p className="text-muted-foreground mb-6">Perfect for occasional use.</p>
+              <div className="glass-panel rounded-[20px] p-8 flex flex-col bg-card border border-border shadow-sm">
+                <h3 className="text-xl font-bold mb-1 text-foreground">Free</h3>
+                <div className="text-4xl font-extrabold text-foreground mb-6">$0<span className="text-lg font-normal text-muted-foreground">/month</span></div>
+                <p className="text-muted-foreground text-sm mb-6">Perfect for occasional use.</p>
                 
-                <ul className="space-y-4 mb-8 flex-1">
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
-                    <span>Access to all basic tools</span>
+                <ul className="space-y-4 mb-8 flex-1 text-sm">
+                  <li className="flex items-center gap-3 text-muted-foreground">
+                    <span className="text-green-500 font-bold">✓</span>
+                    <span>Access to basic PDF tools</span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
-                    <span>Process up to 2 files per day</span>
+                  <li className="flex items-center gap-3 text-muted-foreground">
+                    <span className="text-green-500 font-bold">✓</span>
+                    <span>Process up to 3 files per day</span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-muted-foreground" />
+                  <li className="flex items-center gap-3 text-muted-foreground">
+                    <span className="text-green-500 font-bold">✓</span>
                     <span>Max file size 15MB</span>
                   </li>
                 </ul>
                 
-                <Button variant="outline" className="w-full h-12 glass border-[var(--glass-border)]">
-                  Get Started
-                </Button>
+                <Link href="/login?tab=register" className="w-full">
+                  <AppButton variant="secondary" className="w-full h-11">
+                    Get Started
+                  </AppButton>
+                </Link>
               </div>
 
               {/* Pro Plan */}
-              <div className="glass-panel rounded-3xl p-8 flex flex-col relative overflow-hidden border-[var(--neon-blue)]/50 shadow-[0_0_30px_rgba(14,165,233,0.15)]">
-                <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-[var(--neon-blue)] to-[var(--neon-purple)]" />
-                <h3 className="text-2xl font-semibold mb-2 text-gradient">Pro</h3>
-                <div className="text-4xl font-bold mb-6">$9<span className="text-lg font-normal text-muted-foreground">/month</span></div>
-                <p className="text-muted-foreground mb-6">For professionals and teams.</p>
+              <div className="glass-panel rounded-[20px] p-8 flex flex-col bg-card border border-primary/30 shadow-md relative overflow-hidden">
+                <div className="absolute top-0 inset-x-0 h-1.5 bg-primary" />
+                <div className="flex justify-between items-start">
+                  <h3 className="text-xl font-bold text-foreground">Pro</h3>
+                  <span className="text-[10px] font-bold text-primary bg-primary/10 border border-primary/20 px-2 py-0.5 rounded-full uppercase tracking-wider font-mono">
+                    Popular
+                  </span>
+                </div>
+                <div className="text-4xl font-extrabold text-foreground mb-6 mt-1">$9<span className="text-lg font-normal text-muted-foreground">/month</span></div>
+                <p className="text-muted-foreground text-sm mb-6">For professionals and teams.</p>
                 
-                <ul className="space-y-4 mb-8 flex-1">
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[var(--neon-blue)]" />
-                    <span className="font-medium">Unlimited file processing</span>
+                <ul className="space-y-4 mb-8 flex-1 text-sm">
+                  <li className="flex items-center gap-3 text-foreground font-medium">
+                    <span className="text-primary font-bold">✓</span>
+                    <span>Unlimited file processing</span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[var(--neon-blue)]" />
-                    <span className="font-medium">Max file size 2GB</span>
+                  <li className="flex items-center gap-3 text-foreground font-medium">
+                    <span className="text-primary font-bold">✓</span>
+                    <span>Max file size 2GB</span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[var(--neon-blue)]" />
-                    <span className="font-medium">Batch processing</span>
+                  <li className="flex items-center gap-3 text-foreground font-medium">
+                    <span className="text-primary font-bold">✓</span>
+                    <span>Batch processing</span>
                   </li>
-                  <li className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-[var(--neon-blue)]" />
-                    <span className="font-medium">Advanced AI OCR & Translation</span>
+                  <li className="flex items-center gap-3 text-foreground font-medium">
+                    <span className="text-primary font-bold">✓</span>
+                    <span>Advanced AI OCR & Translation</span>
                   </li>
                 </ul>
                 
-                <Button className="w-full h-12 bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)] transition-all">
-                  Upgrade to Pro
-                </Button>
+                <Link href="/pricing" className="w-full">
+                  <AppButton variant="primary" className="w-full h-11 shadow-sm">
+                    Upgrade to Pro
+                  </AppButton>
+                </Link>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section className="w-full py-24 max-w-4xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
+              <HelpCircle className="h-7 w-7 text-primary" /> FAQ
+            </h2>
+            <p className="text-muted-foreground">Common questions about the RaiPDF Premium Document Workspace.</p>
+          </div>
+
+          <div className="space-y-6">
+            <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
+              <h4 className="font-semibold text-foreground text-base">Is my data secure on RaiPDF?</h4>
+              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                Yes, absolutely. We use bank-grade 256-bit SSL encryption to secure your files. All documents are automatically and permanently deleted from our servers within 1 hour after processing.
+              </p>
+            </div>
+
+            <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
+              <h4 className="font-semibold text-foreground text-base">Are there any file size limits?</h4>
+              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                Free users can upload files up to 15MB in size. Pro subscribers enjoy a generous file size limit of up to 2GB per document, enabling seamless processing of large books and legal drafts.
+              </p>
+            </div>
+
+            <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
+              <h4 className="font-semibold text-foreground text-base">Can I cancel my subscription?</h4>
+              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                Yes, you can cancel your subscription at any time directly from your billing settings panel. You will retain access to Pro features until the end of your billing cycle.
+              </p>
             </div>
           </div>
         </section>

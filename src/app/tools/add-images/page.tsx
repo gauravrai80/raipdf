@@ -8,6 +8,7 @@ import { ImagePlus, FileDown, ArrowLeft, Loader2, Plus, Trash2 } from "lucide-re
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion, AnimatePresence } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 interface ImageInput {
   file: File;
@@ -116,6 +117,7 @@ export default function AddImagesPage() {
       setOutputUrl(url);
       setOutputFileName(pdfFile.name.replace(".pdf", "_with_images.pdf"));
       toast.success("Images added successfully!");
+      recordHistory("Add Images to PDF");
     } catch (error) {
       console.error(error);
       toast.error("Failed to add images to PDF.");
@@ -199,7 +201,7 @@ export default function AddImagesPage() {
 
             {images.length === 0 ? (
               <div className="text-center py-8 bg-muted/20 border border-dashed rounded-xl">
-                <p className="text-muted-foreground">No images added yet. Click "Add Image" above.</p>
+                <p className="text-muted-foreground">No images added yet. Click &quot;Add Image&quot; above.</p>
               </div>
             ) : (
               <div className="grid gap-4">
@@ -246,7 +248,7 @@ export default function AddImagesPage() {
           </div>
 
           <Button 
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white" 
+            className="w-full" 
             size="lg"
             onClick={handleProcess}
             disabled={isProcessing || images.length === 0}
@@ -276,7 +278,7 @@ export default function AddImagesPage() {
           <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full sm:w-auto">
             <Button 
               size="lg" 
-              className="bg-blue-600 hover:bg-blue-700 text-white min-w-[200px]"
+              className="min-w-[200px]"
               render={<a href={outputUrl} download={outputFileName} />}
             >
               Download PDF

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSession, signOut } from "next-auth/react";
-import { Button } from "@/components/ui/button";
+import { AppButton } from "@/components/ui/AppButton";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -29,51 +29,61 @@ export function Navbar() {
       <nav className="fixed top-0 z-50 w-full border-b border-white/10 bg-background/60 backdrop-blur-xl">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center">
             <Link href="/" className="flex items-center group">
-              <div className="hidden sm:block">
-                <Logo variant="auto" size="md" />
-              </div>
-              <div className="block sm:hidden">
-                <Logo variant="auto" size="sm" />
-              </div>
+              <Logo variant="auto" size="md" />
             </Link>
           </div>
 
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-6">
-            <Link href="/tools" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+          {/* Desktop Navigation - Centered */}
+          <div className="hidden md:flex items-center gap-8 absolute left-1/2 -translate-x-1/2">
+            <Link 
+              href="/tools" 
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200"
+            >
               All Tools
             </Link>
-            <Link href="/pricing" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link 
+              href="/pricing" 
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200"
+            >
               Pricing
             </Link>
-            <Link href="/faq" className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+            <Link 
+              href="/faq" 
+              className="text-sm font-medium text-muted-foreground hover:text-primary transition-colors duration-200"
+            >
               FAQ
             </Link>
-            
-            <div className="h-6 w-px bg-border"></div>
+          </div>
 
+          {/* Actions - Right */}
+          <div className="hidden md:flex items-center gap-4">
             <ThemeToggle />
 
             {session ? (
               <div className="flex items-center gap-4">
                 <Link href="/dashboard">
-                  <Button variant="ghost" className="text-sm font-medium">Dashboard</Button>
+                  <AppButton variant="secondary" size="sm">Dashboard</AppButton>
                 </Link>
-                <Button onClick={() => signOut()} variant="outline" className="border-[var(--glass-border)] hover:bg-destructive/10 hover:text-destructive hover:border-destructive/50 transition-all">
+                <AppButton 
+                  onClick={() => signOut()} 
+                  variant="ghost" 
+                  size="sm" 
+                  className="hover:text-destructive hover:bg-destructive/10"
+                >
                   Sign Out
-                </Button>
+                </AppButton>
               </div>
             ) : (
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3">
                 <Link href="/login">
-                  <Button variant="ghost">Log in</Button>
+                  <AppButton variant="ghost" size="sm">Log in</AppButton>
                 </Link>
                 <Link href="/login?tab=register">
-                  <Button className="bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)] transition-all">
+                  <AppButton variant="primary" size="sm">
                     Sign up
-                  </Button>
+                  </AppButton>
                 </Link>
               </div>
             )}
@@ -130,21 +140,21 @@ export function Navbar() {
                   <Link href="/dashboard" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
                     Dashboard
                   </Link>
-                  <Button onClick={() => { signOut(); setIsOpen(false); }} variant="outline" className="w-full justify-start h-12 text-base mt-2">
+                  <AppButton onClick={() => { signOut(); setIsOpen(false); }} variant="secondary" className="w-full justify-start h-12 text-base mt-2">
                     Sign Out
-                  </Button>
+                  </AppButton>
                 </>
               ) : (
                 <div className="flex flex-col gap-4 mt-2">
                   <Link href="/login" className="w-full" onClick={() => setIsOpen(false)}>
-                    <Button variant="outline" className="w-full h-12 text-base">
+                    <AppButton variant="secondary" className="w-full h-12 text-base">
                       Log in
-                    </Button>
+                    </AppButton>
                   </Link>
                   <Link href="/login?tab=register" className="w-full" onClick={() => setIsOpen(false)}>
-                    <Button className="w-full h-12 text-base">
+                    <AppButton variant="primary" className="w-full h-12 text-base">
                       Sign up
-                    </Button>
+                    </AppButton>
                   </Link>
                 </div>
               )}

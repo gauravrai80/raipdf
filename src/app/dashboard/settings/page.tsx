@@ -1,35 +1,86 @@
-import { getServerSession } from "next-auth/next";
-import { authOptions } from "@/lib/auth";
+"use client";
 
-export default async function SettingsPage() {
-  const session = await getServerSession(authOptions);
+import { useSession } from "next-auth/react";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { AppButton } from "@/components/ui/AppButton";
+import { Settings, Shield, User } from "lucide-react";
+
+export default function SettingsPage() {
+  const { data: session } = useSession();
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
-        <p className="text-muted-foreground mt-2">Manage your account settings and preferences.</p>
+      <PageHeader 
+        title="Settings" 
+        description="Manage your account preferences and security credentials."
+        icon={<Settings className="w-6 h-6 text-primary" />}
+      />
+
+      <div className="bg-card p-6 md:p-8 rounded-[20px] border border-border shadow-sm space-y-6">
+        <div className="flex items-center gap-3 border-b border-border pb-4">
+          <div className="p-2 bg-secondary rounded-lg text-muted-foreground border border-border">
+            <User className="w-5 h-5" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">Profile Information</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">Your personal credentials linked to this account.</p>
+          </div>
+        </div>
+        
+        <div className="grid gap-6 md:grid-cols-2">
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-foreground">Full Name</label>
+            <input 
+              type="text" 
+              className="flex h-11 w-full rounded-lg border border-input bg-secondary px-4 py-2 text-sm text-muted-foreground cursor-not-allowed outline-none select-none font-sans" 
+              value={session?.user?.name || ""} 
+              disabled 
+            />
+          </div>
+          <div className="space-y-2">
+            <label className="text-sm font-semibold text-foreground">Email Address</label>
+            <input 
+              type="email" 
+              className="flex h-11 w-full rounded-lg border border-input bg-secondary px-4 py-2 text-sm text-muted-foreground cursor-not-allowed outline-none select-none font-sans" 
+              value={session?.user?.email || ""} 
+              disabled 
+            />
+          </div>
+        </div>
+        
+        <div className="pt-4 border-t border-border flex justify-end">
+          <AppButton 
+            variant="primary" 
+            disabled 
+            className="opacity-50 cursor-not-allowed"
+          >
+            Save Changes
+          </AppButton>
+        </div>
       </div>
 
-      <div className="bg-card p-6 rounded-2xl border shadow-sm space-y-6">
-        <div>
-          <h3 className="text-lg font-medium">Profile Information</h3>
-          <p className="text-sm text-muted-foreground">Update your account details below.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Name</label>
-            <input type="text" className="flex h-10 w-full rounded-md border border-input bg-muted/50 px-3 py-2 text-sm ring-offset-background cursor-not-allowed" value={session?.user?.name || ""} disabled />
+      {/* Mock Security Panel */}
+      <div className="bg-card p-6 md:p-8 rounded-[20px] border border-border shadow-sm space-y-6">
+        <div className="flex items-center gap-3 border-b border-border pb-4">
+          <div className="p-2 bg-secondary rounded-lg text-muted-foreground border border-border">
+            <Shield className="w-5 h-5" />
           </div>
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Email</label>
-            <input type="email" className="flex h-10 w-full rounded-md border border-input bg-muted/50 px-3 py-2 text-sm ring-offset-background cursor-not-allowed" value={session?.user?.email || ""} disabled />
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">Security Settings</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">Manage authentication protocols and two-factor configurations.</p>
           </div>
         </div>
-        <div className="pt-4">
-          <button className="bg-primary text-primary-foreground hover:bg-primary/90 h-10 px-4 py-2 rounded-md font-medium text-sm transition-colors opacity-50 cursor-not-allowed" disabled>
-            Save Changes
-          </button>
+
+        <div className="space-y-4">
+          <div className="flex items-center justify-between p-4 bg-secondary/50 border border-border rounded-xl">
+            <div>
+              <p className="text-sm font-semibold text-foreground">Two-Factor Authentication</p>
+              <p className="text-xs text-muted-foreground mt-0.5">Add an extra layer of protection to your account.</p>
+            </div>
+            <AppButton variant="secondary" size="sm" disabled className="opacity-50 cursor-not-allowed">
+              Configure
+            </AppButton>
+          </div>
         </div>
       </div>
     </div>

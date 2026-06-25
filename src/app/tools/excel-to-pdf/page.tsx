@@ -7,6 +7,7 @@ import { FileSpreadsheet, FileDown, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function ExcelToPdfPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -45,6 +46,7 @@ export default function ExcelToPdfPage() {
       setOutputUrl(url);
       setOutputFileName(file.name.replace(/\.[^/.]+$/, "") + ".pdf");
       toast.success("Spreadsheet converted to PDF successfully!");
+      recordHistory("Excel to PDF");
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
@@ -106,7 +108,7 @@ export default function ExcelToPdfPage() {
           </div>
 
           <Button 
-            className="w-full bg-green-600 hover:bg-green-700 text-white" 
+            className="w-full" 
             size="lg"
             onClick={handleConvert}
             disabled={isProcessing}
@@ -136,7 +138,7 @@ export default function ExcelToPdfPage() {
           <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full sm:w-auto">
             <Button 
               size="lg" 
-              className="bg-green-600 hover:bg-green-700 text-white min-w-[200px]"
+              className="min-w-[200px]"
               render={<a href={outputUrl} download={outputFileName} />}
             >
               Download PDF

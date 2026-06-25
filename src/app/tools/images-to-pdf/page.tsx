@@ -7,6 +7,7 @@ import { Images, FileDown, ArrowLeft, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { recordHistory } from "@/lib/utils";
 
 export default function ImagesToPdfPage() {
   const [files, setFiles] = useState<File[]>([]);
@@ -45,6 +46,7 @@ export default function ImagesToPdfPage() {
       
       setOutputUrl(url);
       toast.success("Images converted to PDF successfully!");
+      recordHistory("Images to PDF");
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
@@ -106,7 +108,7 @@ export default function ImagesToPdfPage() {
           </div>
 
           <Button 
-            className="w-full bg-orange-600 hover:bg-orange-700 text-white" 
+            className="w-full" 
             size="lg"
             onClick={handleConvert}
             disabled={isProcessing}
@@ -137,7 +139,7 @@ export default function ImagesToPdfPage() {
             <a href={outputUrl} download="images-converted.pdf">
               <Button 
                 size="lg" 
-                className="bg-indigo-600 hover:bg-indigo-700 text-white min-w-[200px]"
+                className="min-w-[200px]"
               >
                 Download PDF
               </Button>

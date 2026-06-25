@@ -5,6 +5,7 @@ import { UploadZone } from "@/components/upload-zone";
 import { Combine } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { recordHistory } from "@/lib/utils";
 
 export default function MergePdfPage() {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -36,6 +37,7 @@ export default function MergePdfPage() {
       const url = URL.createObjectURL(blob);
       setDownloadUrl(url);
       toast.success("PDFs merged successfully!");
+      recordHistory("Merge PDF");
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
@@ -66,14 +68,14 @@ export default function MergePdfPage() {
             maxFiles={20}
           />
         ) : (
-          <div className="glass-panel p-12 rounded-3xl text-center max-w-2xl w-full animate-fade-in border-[var(--neon-green)]/30 shadow-[0_0_30px_rgba(34,197,94,0.15)]">
-            <h2 className="text-3xl font-bold mb-4">Done!</h2>
+          <div className="glass-panel p-12 rounded-[20px] text-center max-w-2xl w-full animate-fade-in border border-border shadow-md bg-card flex flex-col items-center">
+            <h2 className="text-3xl font-bold mb-2 text-foreground">Done!</h2>
             <p className="text-muted-foreground mb-8">Your PDFs have been successfully merged.</p>
-            <div className="flex justify-center gap-4">
-                <Button size="lg" className="bg-primary text-primary-foreground shadow-[0_0_15px_rgba(14,165,233,0.3)] hover:shadow-[0_0_20px_rgba(14,165,233,0.5)]" render={<a href={downloadUrl} download="merged.pdf" />}>
-                  Download Merged PDF
-                </Button>
-              <Button size="lg" variant="outline" onClick={() => setDownloadUrl(null)} className="glass">
+            <div className="flex justify-center gap-4 w-full sm:w-auto">
+              <Button size="lg" className="shadow-lg shadow-primary/10" render={<a href={downloadUrl} download="merged.pdf" />}>
+                Download Merged PDF
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => setDownloadUrl(null)}>
                 Merge More
               </Button>
             </div>
