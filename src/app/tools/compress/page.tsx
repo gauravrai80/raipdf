@@ -53,7 +53,7 @@ export default function CompressPdfPage() {
     } catch (error) {
       console.error(error);
       const errorMessage = error instanceof Error ? error.message : undefined;
-      toast.error(errorMessage || "Failed to compress PDF. Make sure Ghostscript is installed.");
+      toast.error(errorMessage || "Failed to compress PDF. Please try again.");
     } finally {
       setIsProcessing(false);
     }
@@ -95,19 +95,19 @@ export default function CompressPdfPage() {
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="glass-panel rounded-3xl p-8 space-y-8 text-center"
+          className="glass-panel rounded-3xl p-6 sm:p-8 space-y-8 text-center"
         >
-          <div className="flex items-center justify-between p-4 bg-muted/30 rounded-xl border border-border/50">
-            <div className="flex items-center gap-3 text-left">
-              <Minimize className="w-6 h-6 text-green-500" />
-              <div>
-                <p className="font-medium">{file.name}</p>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-muted/30 rounded-xl border border-border/50">
+            <div className="flex items-center gap-3 text-left min-w-0">
+              <Minimize className="w-6 h-6 text-green-500 shrink-0" />
+              <div className="min-w-0">
+                <p className="font-medium truncate">{file.name}</p>
                 <p className="text-sm text-muted-foreground">
                   {(file.size / 1024 / 1024).toFixed(2)} MB
                 </p>
               </div>
             </div>
-            <Button variant="ghost" onClick={reset} disabled={isProcessing}>Change File</Button>
+            <Button variant="ghost" onClick={reset} disabled={isProcessing} className="shrink-0 self-end sm:self-auto">Change File</Button>
           </div>
 
           <Button 
@@ -128,7 +128,7 @@ export default function CompressPdfPage() {
         <motion.div 
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="glass-panel rounded-3xl p-12 text-center space-y-6 flex flex-col items-center"
+          className="glass-panel rounded-3xl p-6 sm:p-12 text-center space-y-6 flex flex-col items-center"
         >
           <div className="w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-4">
             <FileDown className="w-10 h-10 text-green-500" />
@@ -143,7 +143,7 @@ export default function CompressPdfPage() {
             )}
           </p>
           
-          <div className="flex gap-4 mt-8">
+          <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full sm:w-auto">
             <Button 
               size="lg" 
               className="bg-green-600 hover:bg-green-700 text-white min-w-[200px]"

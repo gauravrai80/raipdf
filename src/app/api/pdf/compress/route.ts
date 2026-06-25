@@ -1,16 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { exec } from "child_process";
-import { promisify } from "util";
-import fs from "fs/promises";
-import path from "path";
-import os from "os";
-
-const execAsync = promisify(exec);
+import { PDFDocument } from "pdf-lib";
 
 export async function POST(req: NextRequest) {
-  let tempInputPath = "";
-  let tempOutputPath = "";
-
   try {
     const formData = await req.formData();
     const file = formData.get("file") as File;
@@ -19,45 +10,45 @@ export async function POST(req: NextRequest) {
       return new NextResponse("No file uploaded", { status: 400 });
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
-    
-    // Create temp files
-    const tmpDir = os.tmpdir();
-    const uniqueId = Date.now().toString() + Math.random().toString(36).substring(7);
-    tempInputPath = path.join(tmpDir, `input_${uniqueId}.pdf`);
-    tempOutputPath = path.join(tmpDir, `output_${uniqueId}.pdf`);
+    const inputBuffer = await file.arrayBuffer();
+    const inputBytes = new Uint8Array(inputBuffer);
 
-    await fs.writeFile(tempInputPath, buffer);
+    // Load the PDF document - ignoring encryption and minor errors for broader compat
+    const pdfDoc = await PDFDocument.load(inputBytes, {
+      ignoreEncryption: true,
+    });
 
-    // Try gswin64c first (standard Windows 64-bit ghostscript), fallback to gs (Linux/Mac/Custom Windows path)
-    const gsExePath = process.env.GS_EXE || "C:\\Program Files (x86)\\gs\\gs10.07.1\\bin\\gswin32c.exe";
-    const gsCommands = [
-      `"${gsExePath}" -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/screen -dNOPAUSE -dQUIET -dBATCH -sOutputFile="${tempOutputPath}" "${tempInputPath}"`,
-      `gswin64c -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/screen -dNOPAUSE -dQUIET -dBATCH -sOutputFile="${tempOutputPath}" "${tempInputPath}"`,
-      `gs -sDEVICE=pdfwrite -dCompatibilityLevel=1.4 -dPDFSETTINGS=/screen -dNOPAUSE -dQUIET -dBATCH -sOutputFile="${tempOutputPath}" "${tempInputPath}"`
-    ];
+    // Copy all pages into a new document to strip unused objects,
+    // orphaned resources, and redundant metadata
+    const compressedPdf = await PDFDocument.create();
 
-    let success = false;
-    let lastError = null;
-
-    for (const cmd of gsCommands) {
-      try {
-        await execAsync(cmd);
-        success = true;
-        break;
-      } catch (err) {
-        lastError = err;
-      }
+    const pages = await compressedPdf.copyPages(
+      pdfDoc,
+      pdfDoc.getPageIndices()
+    );
+    for (const page of pages) {
+      compressedPdf.addPage(page);
     }
 
-    if (!success) {
-      console.error("Ghostscript error:", lastError);
-      return new NextResponse("Failed to compress PDF. Ghostscript might not be installed or in the system PATH.", { status: 500 });
-    }
+    // Copy basic metadata
+    const title = pdfDoc.getTitle();
+    const author = pdfDoc.getAuthor();
+    const subject = pdfDoc.getSubject();
+    if (title) compressedPdf.setTitle(title);
+    if (author) compressedPdf.setAuthor(author);
+    if (subject) compressedPdf.setSubject(subject);
 
-    const outputBuffer = await fs.readFile(tempOutputPath);
+    // Serialize with object streams enabled for smaller output
+    const compressedBytes = await compressedPdf.save({
+      useObjectStreams: true,
+      addDefaultPage: false,
+    });
 
-    return new NextResponse(outputBuffer, {
+    // If the "compressed" version is somehow larger, return the original
+    const outputBytes =
+      compressedBytes.length < inputBytes.length ? compressedBytes : inputBytes;
+
+    return new NextResponse(Buffer.from(outputBytes), {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
@@ -66,15 +57,10 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Compression error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Internal server error", { status: 500 });
-  } finally {
-    // Cleanup
-    if (tempInputPath) {
-      try { await fs.unlink(tempInputPath); } catch (_) {}
-    }
-    if (tempOutputPath) {
-      try { await fs.unlink(tempOutputPath); } catch (_) {}
-    }
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error";
+    return new NextResponse(errorMessage || "Internal server error", {
+      status: 500,
+    });
   }
 }
