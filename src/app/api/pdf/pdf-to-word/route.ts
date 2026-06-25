@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
       return new NextResponse("CloudConvert API key is missing. Please add it to your .env file.", { status: 500 });
     }
 
-    const useSandbox = process.env.CLOUDCONVERT_SANDBOX === "true" || true; // Force sandbox for local testing to avoid payment errors
+    const useSandbox = process.env.CLOUDCONVERT_SANDBOX === "true";
     const cloudConvert = new CloudConvert(process.env.CLOUDCONVERT_API_KEY, useSandbox);
     const buffer = Buffer.from(await file.arrayBuffer());
     
@@ -79,7 +79,15 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("PDF to Word conversion error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    
+    if (errorMessage.includes("Payment Required") || errorMessage.includes("402")) {
+      return new NextResponse("CloudConvert daily limit reached. Please upgrade your plan or try again tomorrow.", { status: 402 });
+    }
+    if (errorMessage.includes("Unauthorized") || errorMessage.includes("401")) {
+      return new NextResponse("Invalid CloudConvert API key. Please check your .env configuration.", { status: 401 });
+    }
+    
     return new NextResponse(errorMessage || "Failed to convert document.", { status: 500 });
   } finally {
     // Clean up temp file
