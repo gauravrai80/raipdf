@@ -28,16 +28,15 @@ export default async function DashboardPage() {
     { title: "Unlock PDF", description: "Remove PDF password security.", icon: <LockOpen className="h-7 w-7" />, href: "/tools/unlock", color: "purple", active: true },
 
     // Inactive Tools
-    { title: "Add Images", description: "Insert images into your PDF.", icon: <ImageIcon className="h-7 w-7" />, href: "#", color: "green", active: false },
-    { title: "Add Text", description: "Add text boxes to your PDF.", icon: <Type className="h-7 w-7" />, href: "#", color: "yellow", active: false },
+    { title: "Add Images", description: "Insert images into your PDF.", icon: <ImageIcon className="h-7 w-7" />, href: "/tools/add-images", color: "green", active: true },
+    { title: "Add Text", description: "Add text boxes to your PDF.", icon: <Type className="h-7 w-7" />, href: "/tools/add-text", color: "yellow", active: true },
     { title: "Annotate", description: "Highlight, underline, and strikeout text.", icon: <Edit3 className="h-7 w-7" />, href: "#", color: "blue", active: false },
     { title: "Chat with PDF", description: "Ask questions and chat with your document.", icon: <MessageSquare className="h-7 w-7" />, href: "#", color: "purple", active: false },
-    { title: "Excel to PDF", description: "Convert spreadsheets to PDF.", icon: <FileSpreadsheet className="h-7 w-7" />, href: "#", color: "green", active: false },
+    { title: "Excel to PDF", description: "Convert spreadsheets to PDF.", icon: <FileSpreadsheet className="h-7 w-7" />, href: "/tools/excel-to-pdf", color: "green", active: true },
     { title: "OCR PDF", description: "Make text in scanned PDFs searchable.", icon: <ScanText className="h-7 w-7" />, href: "#", color: "blue", active: false },
     { title: "Organize PDF", description: "Sort, add and delete PDF pages.", icon: <Layers className="h-7 w-7" />, href: "#", color: "orange", active: false },
     { title: "Page Numbers", description: "Add page numbers into PDFs.", icon: <Hash className="h-7 w-7" />, href: "#", color: "purple", active: false },
-    { title: "PDF to Excel", description: "Convert PDF to XLSX.", icon: <FileSpreadsheet className="h-7 w-7" />, href: "#", color: "green", active: false },
-    { title: "PDF to PPT", description: "Convert PDF to Powerpoint.", icon: <LayoutGrid className="h-7 w-7" />, href: "#", color: "red", active: false },
+
     { title: "Repair PDF", description: "Repair a damaged PDF.", icon: <Wrench className="h-7 w-7" />, href: "#", color: "blue", active: false },
     { title: "Rotate PDF", description: "Rotate your PDFs the way you need them.", icon: <RefreshCw className="h-7 w-7" />, href: "#", color: "purple", active: false },
     { title: "Sign PDF", description: "Create a signature and sign PDFs.", icon: <PenTool className="h-7 w-7" />, href: "#", color: "blue", active: false },
