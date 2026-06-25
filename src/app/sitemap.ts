@@ -7,7 +7,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const tools = [
     "add-images", "add-text", "annotate", "chat", "compress", "edit", 
     "excel-to-pdf", "extract-pages", "images-to-pdf", "merge", "ocr", 
-    "organize", "page-numbers", "pdf-to-excel", "pdf-to-jpg", "pdf-to-ppt", 
+    "organize", "page-numbers", "pdf-to-jpg",
     "pdf-to-word", "ppt-to-pdf", "protect", "remove-pages", "repair", 
     "rotate", "sign", "split", "summarize", "translate", "unlock", 
     "watermark", "word-to-pdf"

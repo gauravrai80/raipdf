@@ -75,8 +75,7 @@ export default function ToolsPage() {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           <ToolCard title="PDF to Word" description="PDF to editable DOCX." icon={<FileText className="h-7 w-7" />} href="/tools/pdf-to-word" color="blue" />
-          <ToolCard title="PDF to PowerPoint" description="PDF to PPTX presentations." icon={<Presentation className="h-7 w-7" />} href="/tools/pdf-to-ppt" color="orange" />
-          <ToolCard title="PDF to Excel" description="PDF to XLSX spreadsheets." icon={<Table className="h-7 w-7" />} href="/tools/pdf-to-excel" color="green" />
+
           <ToolCard title="Word to PDF" description="DOCX documents to PDF." icon={<FileText className="h-7 w-7" />} href="/tools/word-to-pdf" color="blue" />
           <ToolCard title="PPT to PDF" description="PowerPoint to PDF format." icon={<Presentation className="h-7 w-7" />} href="/tools/ppt-to-pdf" color="orange" />
           <ToolCard title="Excel to PDF" description="Spreadsheets to PDF documents." icon={<Table className="h-7 w-7" />} href="/tools/excel-to-pdf" color="green" />
