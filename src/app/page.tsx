@@ -133,7 +133,7 @@ export default function Home() {
                 icon={<MessageSquare className="h-6 w-6" />}
                 href="/tools"
                 color="purple"
-                isPopular
+                isAi
               />
               <ToolCard 
                 title="Compress PDF" 

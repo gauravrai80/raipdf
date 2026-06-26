@@ -12,6 +12,7 @@ interface ToolCardProps {
   href: string;
   color?: "blue" | "purple" | "green" | "orange" | "red" | "yellow";
   isPopular?: boolean;
+  isAi?: boolean;
   isComingSoon?: boolean;
   className?: string;
 }
@@ -32,6 +33,7 @@ export function ToolCard({
   href,
   color = "blue",
   isPopular,
+  isAi,
   isComingSoon = false,
   className,
 }: ToolCardProps) {
@@ -45,7 +47,13 @@ export function ToolCard({
         className
       )}
     >
-      {isPopular && !isComingSoon && (
+      {isPopular && !isComingSoon && !isAi && (
+        <div className="absolute top-0 right-0 bg-blue-500 text-white text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider font-mono">
+          Popular
+        </div>
+      )}
+
+      {isAi && !isComingSoon && (
         <div className="absolute top-0 right-0 bg-primary text-primary-foreground text-[10px] font-bold px-3 py-1 rounded-bl-lg uppercase tracking-wider font-mono">
           AI Powered
         </div>

@@ -125,6 +125,7 @@ export default function ToolsPage() {
                 href={tool.href}
                 color={tool.color}
                 isPopular={tool.isPopular}
+                isAi={tool.category === "ai"}
                 isComingSoon={tool.isComingSoon}
               />
             </motion.div>

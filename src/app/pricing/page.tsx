@@ -55,7 +55,7 @@ export default function PricingPage() {
           </div>
 
           {/* Pro Plan */}
-          <div className="glass-panel p-8 rounded-[20px] border-2 border-primary shadow-md relative flex flex-col bg-card">
+          <div className="glass-panel p-8 rounded-[20px] border-2 border-primary shadow-md relative flex flex-col bg-card !overflow-visible">
             <div className="absolute top-0 right-6 -translate-y-1/2 bg-primary text-primary-foreground px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest shadow-sm font-mono">
               Most Popular
             </div>

@@ -140,6 +140,15 @@ export function Navbar() {
                   <Link href="/dashboard" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
                     Dashboard
                   </Link>
+                  <Link href="/dashboard/history" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                    History
+                  </Link>
+                  <Link href="/dashboard/billing" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                    Billing
+                  </Link>
+                  <Link href="/dashboard/settings" className="p-3 text-lg font-medium hover:bg-muted rounded-md transition-colors" onClick={() => setIsOpen(false)}>
+                    Settings
+                  </Link>
                   <AppButton onClick={() => { signOut(); setIsOpen(false); }} variant="secondary" className="w-full justify-start h-12 text-base mt-2">
                     Sign Out
                   </AppButton>

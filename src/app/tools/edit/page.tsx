@@ -46,6 +46,7 @@ export default function EditPdfPage() {
   const [numPages, setNumPages] = useState<number>(0);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [zoom, setZoom] = useState<number>(100);
+  const [canvasDimensions, setCanvasDimensions] = useState({ width: 0, height: 0 });
   
   // Editor tool states
   const [activeTool, setActiveTool] = useState<'select' | 'text' | 'image' | 'pen' | 'highlighter' | 'shape'>('text');
@@ -137,6 +138,7 @@ export default function EditPdfPage() {
 
         canvas.width = viewport.width;
         canvas.height = viewport.height;
+        setCanvasDimensions({ width: viewport.width, height: viewport.height });
 
         const context = canvas.getContext("2d");
         if (!context) return;
@@ -178,11 +180,13 @@ export default function EditPdfPage() {
   };
 
   // Canvas interaction handlers for drawing (pen / highlighter) and placing annotations
-  const handleCanvasMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleCanvasMouseDown = (e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
     if (!canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
 
     if (activeTool !== 'pen' && activeTool !== 'highlighter') {
       // Click to place Text / Shape
@@ -223,16 +227,18 @@ export default function EditPdfPage() {
     setCurrentDrawingPath({
       points: [{ x, y }],
       color: activeTool === 'highlighter' ? '#ffeb3b' : strokeColor,
-      width: activeTool === 'highlighter' ? 3.0 : strokeWidth / 2, // normalized width relative to page coordinates
+      width: activeTool === 'highlighter' ? 16 : strokeWidth, // actual pixels/points
       opacity: activeTool === 'highlighter' ? 0.45 : 1.0,
     });
   };
 
-  const handleCanvasMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleCanvasMouseMove = (e: React.MouseEvent<HTMLDivElement> | React.TouchEvent<HTMLDivElement>) => {
     if (!currentDrawingPath || !canvasRef.current) return;
     const rect = canvasRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    const x = ((clientX - rect.left) / rect.width) * 100;
+    const y = ((clientY - rect.top) / rect.height) * 100;
 
     setCurrentDrawingPath(prev => {
       if (!prev) return null;
@@ -277,7 +283,7 @@ export default function EditPdfPage() {
   };
 
   // Handle annotation drag movements
-  const handleAnnotationMouseDown = (e: React.MouseEvent, ann: Annotation) => {
+  const handleAnnotationMouseDown = (e: React.MouseEvent | React.TouchEvent, ann: Annotation) => {
     e.stopPropagation();
     setSelectedAnnotationId(ann.id);
 
@@ -296,16 +302,20 @@ export default function EditPdfPage() {
     const rect = canvasRef.current.getBoundingClientRect();
 
     // Store drag offset relative to the annotation top-left coordinate (or center)
-    const clickX = ((e.clientX - rect.left) / rect.width) * 100;
-    const clickY = ((e.clientY - rect.top) / rect.height) * 100;
+    const clientX = 'touches' in e ? e.touches[0].clientX : e.clientX;
+    const clientY = 'touches' in e ? e.touches[0].clientY : e.clientY;
+    const clickX = ((clientX - rect.left) / rect.width) * 100;
+    const clickY = ((clientY - rect.top) / rect.height) * 100;
     const offsetX = clickX - ann.x;
     const offsetY = clickY - ann.y;
 
-    const handleMouseMove = (moveEvent: MouseEvent) => {
+    const handleMouseMove = (moveEvent: MouseEvent | TouchEvent) => {
       if (!canvasRef.current) return;
       const moveRect = canvasRef.current.getBoundingClientRect();
-      const mouseX = ((moveEvent.clientX - moveRect.left) / moveRect.width) * 100;
-      const mouseY = ((moveEvent.clientY - moveRect.top) / moveRect.height) * 100;
+      const mClientX = 'touches' in moveEvent ? moveEvent.touches[0].clientX : (moveEvent as MouseEvent).clientX;
+      const mClientY = 'touches' in moveEvent ? moveEvent.touches[0].clientY : (moveEvent as MouseEvent).clientY;
+      const mouseX = ((mClientX - moveRect.left) / moveRect.width) * 100;
+      const mouseY = ((mClientY - moveRect.top) / moveRect.height) * 100;
 
       const newX = mouseX - offsetX;
       const newY = mouseY - offsetY;
@@ -322,10 +332,14 @@ export default function EditPdfPage() {
     const handleMouseUp = () => {
       document.removeEventListener("mousemove", handleMouseMove);
       document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("touchmove", handleMouseMove);
+      document.removeEventListener("touchend", handleMouseUp);
     };
 
     document.addEventListener("mousemove", handleMouseMove);
     document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("touchmove", handleMouseMove, { passive: false });
+    document.addEventListener("touchend", handleMouseUp);
   };
 
   // Property update functions linked directly to active annotation state
@@ -537,7 +551,7 @@ export default function EditPdfPage() {
               targetPage.drawLine({
                 start: { x: x1, y: y1 },
                 end: { x: x2, y: y2 },
-                thickness: (path.width / 100) * Math.min(width, height),
+                thickness: path.width,
                 color: rgb(r, g, b),
                 opacity: path.opacity,
               });
@@ -563,7 +577,7 @@ export default function EditPdfPage() {
   };
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-background overflow-hidden relative -mt-16 font-sans">
+    <div className="h-screen w-screen flex flex-col bg-background overflow-hidden relative -mt-16 font-sans z-50">
       {/* Editor Header */}
       <header className="bg-card border-b border-border h-16 flex items-center justify-between px-4 sm:px-6 shrink-0 z-50">
         <div className="flex items-center gap-2 sm:gap-4">
@@ -785,14 +799,17 @@ export default function EditPdfPage() {
             <div className="flex-1 overflow-auto p-8 flex items-start justify-center">
               <div 
                 ref={canvasContainerRef}
-                className="relative bg-white dark:bg-zinc-950 rounded-lg border border-border shadow-lg overflow-hidden select-none"
+                className="relative bg-white dark:bg-zinc-950 rounded-lg border border-border shadow-lg overflow-hidden select-none touch-none"
                 style={{
-                  width: canvasRef.current ? `${canvasRef.current.width}px` : "auto",
-                  height: canvasRef.current ? `${canvasRef.current.height}px` : "auto",
+                  width: canvasDimensions.width ? `${canvasDimensions.width}px` : "auto",
+                  height: canvasDimensions.height ? `${canvasDimensions.height}px` : "auto",
                 }}
                 onMouseDown={handleCanvasMouseDown}
                 onMouseMove={handleCanvasMouseMove}
                 onMouseUp={handleCanvasMouseUp}
+                onTouchStart={handleCanvasMouseDown}
+                onTouchMove={handleCanvasMouseMove}
+                onTouchEnd={handleCanvasMouseUp}
               >
                 <canvas ref={canvasRef} className="block" />
                 
@@ -819,6 +836,7 @@ export default function EditPdfPage() {
                             fill="none"
                             strokeLinecap="round"
                             strokeLinejoin="round"
+                            vectorEffect="non-scaling-stroke"
                           />
                         );
                       })
@@ -834,6 +852,7 @@ export default function EditPdfPage() {
                       fill="none"
                       strokeLinecap="round"
                       strokeLinejoin="round"
+                      vectorEffect="non-scaling-stroke"
                     />
                   )}
                 </svg>
@@ -858,6 +877,7 @@ export default function EditPdfPage() {
                             fontFamily: "sans-serif",
                           }}
                           onMouseDown={(e) => handleAnnotationMouseDown(e, a)}
+                          onTouchStart={(e) => handleAnnotationMouseDown(e, a)}
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedAnnotationId(a.id);
@@ -882,6 +902,7 @@ export default function EditPdfPage() {
                             transform: "translate(-50%, -50%)",
                           }}
                           onMouseDown={(e) => handleAnnotationMouseDown(e, a)}
+                          onTouchStart={(e) => handleAnnotationMouseDown(e, a)}
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedAnnotationId(a.id);
@@ -910,6 +931,7 @@ export default function EditPdfPage() {
                             transform: "translate(-50%, -50%)",
                           }}
                           onMouseDown={(e) => handleAnnotationMouseDown(e, a)}
+                          onTouchStart={(e) => handleAnnotationMouseDown(e, a)}
                           onClick={(e) => {
                             e.stopPropagation();
                             setSelectedAnnotationId(a.id);
