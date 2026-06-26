@@ -58,9 +58,9 @@ const ALL_TOOLS: ToolItem[] = [
   { title: "Add Text", description: "Insert text annotations and comments into a PDF.", icon: <Baseline className="h-6 w-6" />, href: "/tools/add-text", color: "blue", category: "edit" },
   { title: "Add Images", description: "Upload and place images inside your document page.", icon: <ImagePlus className="h-6 w-6" />, href: "/tools/add-images", color: "green", category: "edit" },
   { title: "Annotate PDF", description: "Highlight text, underline items, and strikeout pages.", icon: <PenTool className="h-6 w-6" />, href: "/tools/annotate", color: "orange", category: "edit", isComingSoon: true },
-  { title: "Sign PDF", description: "Draw, type, or upload an image of your signature to sign off.", icon: <PenLine className="h-6 w-6" />, href: "/tools/sign", color: "purple", category: "edit", isComingSoon: true },
+  { title: "Sign PDF", description: "Draw, type, or upload an image of your signature to sign off.", icon: <PenLine className="h-6 w-6" />, href: "/tools/sign", color: "purple", category: "edit" },
   { title: "Add Watermark", description: "Stamp custom images or text over PDF pages in seconds.", icon: <Droplet className="h-6 w-6" />, href: "/tools/watermark", color: "blue", category: "edit" },
-  { title: "Add Page Numbers", description: "Number PDF pages automatically at header or footer.", icon: <Hash className="h-6 w-6" />, href: "/tools/page-numbers", color: "purple", category: "edit", isComingSoon: true },
+  { title: "Add Page Numbers", description: "Number PDF pages automatically at header or footer.", icon: <Hash className="h-6 w-6" />, href: "/tools/page-numbers", color: "purple", category: "edit" },
 
   // Security
   { title: "Protect PDF", description: "Encrypt your PDF with a strong password to prevent access.", icon: <FileLock2 className="h-6 w-6" />, href: "/tools/protect", color: "blue", category: "security" },
