@@ -3,13 +3,15 @@ import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { 
   History as HistoryIcon, Combine, Minimize, Split, Edit, Image, 
-  FileText, Lock, Unlock, Trash2, Type, Sparkles, Calendar
+  FileText, Lock, Unlock, Trash2, Type, Sparkles, Calendar, Scan
 } from "lucide-react";
 import { AppButton } from "@/components/ui/AppButton";
 import Link from "next/link";
 
 const getOperationDetails = (op: string) => {
   switch (op) {
+    case "Document Scanner":
+      return { icon: Scan, color: "text-red-500 bg-red-500/10 border-red-500/20" };
     case "Merge PDF":
       return { icon: Combine, color: "text-blue-500 bg-blue-500/10 border-blue-500/20" };
     case "Compress PDF":

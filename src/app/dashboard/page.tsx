@@ -6,7 +6,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { 
   FileText, Sparkles, HardDrive, UploadCloud, ChevronRight,
-  Minimize, Combine, Split, Edit, Image, Lock, Unlock, Trash2, Type
+  Minimize, Combine, Split, Edit, Image, Lock, Unlock, Trash2, Type, Scan
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,8 @@ import { useState, useEffect } from "react";
 
 const getOperationDetails = (op: string) => {
   switch (op) {
+    case "Document Scanner":
+      return { icon: Scan, color: "text-red-500 bg-red-500/10 border-red-500/20" };
     case "Merge PDF":
       return { icon: Combine, color: "text-blue-500 bg-blue-500/10 border-blue-500/20" };
     case "Compress PDF":
@@ -85,6 +87,7 @@ export default function DashboardPage() {
   }, [session]);
 
   const favorites = [
+    { title: "Document Scanner", desc: "Scan & enhance pages", href: "/tools/document-scanner", icon: <Scan className="w-5 h-5 text-red-500" /> },
     { title: "AI Summarize", desc: "Extract key points", href: "/tools", icon: <Sparkles className="w-5 h-5 text-purple-500" /> },
     { title: "Compress PDF", desc: "Reduce file size", href: "/tools/compress", icon: <Minimize className="w-5 h-5 text-green-500" /> },
     { title: "Merge PDFs", desc: "Combine documents", href: "/tools/merge", icon: <Combine className="w-5 h-5 text-blue-500" /> }

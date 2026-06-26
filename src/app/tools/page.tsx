@@ -54,6 +54,7 @@ const ALL_TOOLS: ToolItem[] = [
   { title: "PDF to Images", description: "Extract pages of a PDF as high-resolution PNG or JPG images.", icon: <FileImage className="h-6 w-6" />, href: "/tools/pdf-to-jpg", color: "red", category: "convert" },
 
   // Edit
+  { title: "Document Scanner", description: "Scan documents, enhance image quality, detect edges automatically and convert to PDF.", icon: <Scan className="h-6 w-6" />, href: "/tools/document-scanner", color: "red", category: "edit", isPopular: true },
   { title: "Edit PDF", description: "Add custom text, images, shapes or freehand annotations.", icon: <Type className="h-6 w-6" />, href: "/tools/edit", color: "yellow", category: "edit" },
   { title: "Add Text", description: "Insert text annotations and comments into a PDF.", icon: <Baseline className="h-6 w-6" />, href: "/tools/add-text", color: "blue", category: "edit" },
   { title: "Add Images", description: "Upload and place images inside your document page.", icon: <ImagePlus className="h-6 w-6" />, href: "/tools/add-images", color: "green", category: "edit" },
@@ -75,9 +76,13 @@ const ALL_TOOLS: ToolItem[] = [
 
 export default function ToolsPage() {
   const [activeCategory, setActiveCategory] = useState("all");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const filteredTools = ALL_TOOLS.filter(
-    (tool) => activeCategory === "all" || tool.category === activeCategory
+    (tool) =>
+      (activeCategory === "all" || tool.category === activeCategory) &&
+      (tool.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        tool.description.toLowerCase().includes(searchQuery.toLowerCase()))
   );
 
   return (
@@ -87,19 +92,31 @@ export default function ToolsPage() {
         description="Explore our complete collection of document tools, engineered for high-precision workflows."
       />
 
-      {/* Category Filter Bar */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-4 scrollbar-none border-b border-border">
-        {CATEGORIES.map((category) => (
-          <AppButton
-            key={category.id}
-            variant={activeCategory === category.id ? "primary" : "secondary"}
-            size="sm"
-            onClick={() => setActiveCategory(category.id)}
-            className="shrink-0"
-          >
-            {category.label}
-          </AppButton>
-        ))}
+      {/* Tool Search & Category Filter Bar */}
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center border-b border-border pb-4">
+        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+          {CATEGORIES.map((category) => (
+            <AppButton
+              key={category.id}
+              variant={activeCategory === category.id ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setActiveCategory(category.id)}
+              className="shrink-0"
+            >
+              {category.label}
+            </AppButton>
+          ))}
+        </div>
+
+        <div className="w-full md:w-80">
+          <input
+            type="text"
+            placeholder="Search for tools..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full px-4 py-1.5 rounded-xl border border-border bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-primary text-sm font-semibold"
+          />
+        </div>
       </div>
 
       {/* Grid Display */}
