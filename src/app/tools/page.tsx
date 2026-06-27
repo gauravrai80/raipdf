@@ -38,8 +38,8 @@ const ALL_TOOLS: ToolItem[] = [
   { title: "Split PDF", description: "Separate one page or a whole set for easy conversion into independent files.", icon: <Scissors className="h-6 w-6" />, href: "/tools/split", color: "purple", category: "organize" },
   { title: "Remove Pages", description: "Delete specific pages from a PDF document to trim file size.", icon: <FileMinus className="h-6 w-6" />, href: "/tools/remove-pages", color: "red", category: "organize" },
   { title: "Extract Pages", description: "Get specific pages from a PDF and save them as a separate file.", icon: <FileOutput className="h-6 w-6" />, href: "/tools/extract-pages", color: "green", category: "organize" },
-  { title: "Organize PDF", description: "Reorder, rotate, or delete pages in your PDF workspace.", icon: <Layers className="h-6 w-6" />, href: "/tools/organize", color: "blue", category: "organize", isComingSoon: true },
-  { title: "Rotate PDF", description: "Rotate one or multiple pages within a PDF file.", icon: <RotateCw className="h-6 w-6" />, href: "/tools/rotate", color: "orange", category: "organize", isComingSoon: true },
+  { title: "Organize PDF", description: "Reorder, rotate, or delete pages in your PDF workspace.", icon: <Layers className="h-6 w-6" />, href: "/tools/organize", color: "blue", category: "organize" },
+  { title: "Rotate PDF", description: "Rotate one or multiple pages within a PDF file.", icon: <RotateCw className="h-6 w-6" />, href: "/tools/rotate", color: "orange", category: "organize" },
 
   // Optimize
   { title: "Compress PDF", description: "Reduce file size while optimizing for maximal PDF visual quality.", icon: <Minimize className="h-6 w-6" />, href: "/tools/compress", color: "green", category: "optimize", isPopular: true },
@@ -58,7 +58,7 @@ const ALL_TOOLS: ToolItem[] = [
   { title: "Edit PDF", description: "Add custom text, images, shapes or freehand annotations.", icon: <Type className="h-6 w-6" />, href: "/tools/edit", color: "yellow", category: "edit" },
   { title: "Add Text", description: "Insert text annotations and comments into a PDF.", icon: <Baseline className="h-6 w-6" />, href: "/tools/add-text", color: "blue", category: "edit" },
   { title: "Add Images", description: "Upload and place images inside your document page.", icon: <ImagePlus className="h-6 w-6" />, href: "/tools/add-images", color: "green", category: "edit" },
-  { title: "Annotate PDF", description: "Highlight text, underline items, and strikeout pages.", icon: <PenTool className="h-6 w-6" />, href: "/tools/annotate", color: "orange", category: "edit", isComingSoon: true },
+  { title: "Annotate PDF", description: "Highlight text, underline items, and strikeout pages.", icon: <PenTool className="h-6 w-6" />, href: "/tools/annotate", color: "orange", category: "edit" },
   { title: "Sign PDF", description: "Draw, type, or upload an image of your signature to sign off.", icon: <PenLine className="h-6 w-6" />, href: "/tools/sign", color: "purple", category: "edit" },
   { title: "Add Watermark", description: "Stamp custom images or text over PDF pages in seconds.", icon: <Droplet className="h-6 w-6" />, href: "/tools/watermark", color: "blue", category: "edit" },
   { title: "Add Page Numbers", description: "Number PDF pages automatically at header or footer.", icon: <Hash className="h-6 w-6" />, href: "/tools/page-numbers", color: "purple", category: "edit" },
