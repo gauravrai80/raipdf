@@ -53,6 +53,7 @@ export default function AnnotatePdfPage() {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
+  const [outputFileName, setOutputFileName] = useState<string>("");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
