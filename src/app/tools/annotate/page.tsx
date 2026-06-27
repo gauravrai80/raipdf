@@ -208,7 +208,7 @@ export default function AnnotatePdfPage() {
       return;
     }
     
-    if (tempAnnotation && tempAnnotation.width > 1 && tempAnnotation.height > 1) {
+    if (tempAnnotation && typeof tempAnnotation.width === 'number' && tempAnnotation.width > 1 && typeof tempAnnotation.height === 'number' && tempAnnotation.height > 1) {
       const newAnnotation: Annotation = {
         id: Math.random().toString(36).substr(2, 9),
         ...tempAnnotation,
