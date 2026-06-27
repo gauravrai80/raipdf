@@ -476,7 +476,7 @@ export default function AnnotatePdfPage() {
                 ))}
 
                 {/* Temporary Annotation while drawing */}
-                {tempAnnotation && typeof tempAnnotation.width === 'number' && typeof tempAnnotation.height === 'number' && tempAnnotation.width > 1 && tempAnnotation.height > 1 && (
+                {tempAnnotation && typeof tempAnnotation.width === 'number' && typeof tempAnnotation.height === 'number' && typeof tempAnnotation.x === 'number' && typeof tempAnnotation.y === 'number' && typeof tempAnnotation.type === 'string' && typeof tempAnnotation.color === 'string' && tempAnnotation.width > 1 && tempAnnotation.height > 1 && (
                   <div
                     className="absolute pointer-events-none"
                     style={{
@@ -527,7 +527,7 @@ export default function AnnotatePdfPage() {
             </div>
 
             {/* Bottom Floating Canvas Navigation Controls */}
-            {pdfDoc && (
+            {!!pdfDoc && (
               <div className="absolute bottom-6 left-1/2 -translate-x-1/2 bg-card/95 backdrop-blur border border-border px-6 py-3 rounded-full shadow-lg flex items-center gap-6 z-40 text-sm">
                 <button
                   onClick={() => {

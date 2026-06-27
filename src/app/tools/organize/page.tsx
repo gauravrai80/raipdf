@@ -198,9 +198,9 @@ export default function OrganizePdfPage() {
                         animate={{ opacity: 1, scale: 1 }}
                         className="relative group"
                         draggable
-                        onDragStart={(e) => handleDragStart(e, displayIndex)}
-                        onDragOver={handleDragOver}
-                        onDrop={(e) => handleDrop(e, displayIndex)}
+                        onDragStart={(e) => handleDragStart(e as unknown as React.DragEvent, displayIndex)}
+                        onDragOver={(e) => handleDragOver(e as unknown as React.DragEvent)}
+                        onDrop={(e) => handleDrop(e as unknown as React.DragEvent, displayIndex)}
                       >
                         <div className="relative border rounded-lg overflow-hidden bg-muted shadow-sm cursor-move">
                           <div className="absolute top-2 left-2 right-2 flex justify-between items-start opacity-0 group-hover:opacity-100 transition-opacity z-10">
