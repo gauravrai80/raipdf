@@ -75,10 +75,13 @@ export default function AnnotatePdfPage() {
         pdfjsLib.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
         
         const arrayBuffer = await file.arrayBuffer();
-        const loadingTask = (pdfjsLib as any).getDocument({ data: arrayBuffer });
+        const loadingTask = (pdfjsLib as unknown as { getDocument: (opts: { data: ArrayBuffer }) => { promise: Promise<unknown> } }).getDocument({ data: arrayBuffer });
         const pdf = await loadingTask.promise;
         setPdfDoc(pdf);
-        setNumPages(pdf.numPages);
+        
+        if (pdf && typeof pdf === 'object' && 'numPages' in pdf) {
+          setNumPages(pdf.numPages as number);
+        }
         setCurrentPage(1);
       } catch (error) {
         console.error("Error loading PDF:", error);
@@ -98,8 +101,12 @@ export default function AnnotatePdfPage() {
 
     const renderPage = async () => {
       try {
-        const page = await pdfDoc.getPage(currentPage);
-        const viewport = page.getViewport({ scale: (zoom / 100) * 1.2 });
+        if (!pdfDoc || typeof pdfDoc !== 'object' || !('getPage' in pdfDoc)) return;
+        const page = await (pdfDoc as { getPage: (num: number) => Promise<unknown> }).getPage(currentPage);
+        
+        if (!page || typeof page !== 'object' || !('getViewport' in page)) return;
+        const viewport = (page as { getViewport: (opts: { scale: number }) => { width: number; height: number } }).getViewport({ scale: (zoom / 100) * 1.2 });
+        
         const canvas = canvasRef.current;
         if (!canvas || !isMounted) return;
 
@@ -109,11 +116,14 @@ export default function AnnotatePdfPage() {
 
         const context = canvas.getContext("2d");
         if (!context) return;
-
-        await page.render({
-          canvasContext: context,
-          viewport: viewport,
-        }).promise;
+        
+        if ('render' in page) {
+          const renderTask = (page as { render: (opts: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }) => { promise: Promise<void> } }).render({
+            canvasContext: context,
+            viewport: viewport,
+          });
+          await renderTask.promise;
+        }
       } catch (err) {
         console.error("Error rendering PDF page:", err);
       }
