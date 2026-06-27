@@ -53,19 +53,109 @@ export default function AnnotatePdfPage() {
 
   const [isProcessing, setIsProcessing] = useState(false);
   const [outputUrl, setOutputUrl] = useState<string | null>(null);
-  const [outputFileName, setOutputFileName] = useState<string>("");
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const canvasContainerRef = useRef<HTMLDivElement>(null);
 
+  const handleUpload = (files: File[]) => {
+    if (files.length > 0) {
+      setFile(files[0]);
+      setOutputUrl(null);
+    }
+  };
+
+  const reset = () => {
+    setFile(null);
+    setPdfDoc(null);
+    setNumPages(0);
+    setCurrentPage(1);
+    setAnnotations([]);
+    setSelectedAnnotationId(null);
+    setOutputUrl(null);
+  };
+
+  const getCanvasPosition = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!canvasRef.current) return { x: 0, y: 0 };
+    const rect = canvasRef.current.getBoundingClientRect();
+    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
+    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
+    return {
+      x: ((clientX - rect.left) / rect.width) * 100,
+      y: ((clientY - rect.top) / rect.height) * 100,
+    };
+  };
+
+  const handleStart = (e: React.MouseEvent | React.TouchEvent) => {
+    if (activeTool === "select") return;
+    
+    e.preventDefault();
+    setIsDrawing(true);
+    const pos = getCanvasPosition(e);
+    setStartPosition(pos);
+    setTempAnnotation({
+      type: activeTool,
+      page: currentPage,
+      x: pos.x,
+      y: pos.y,
+      width: 0,
+      height: 0,
+      color: currentColor,
+    });
+  };
+
+  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
+    if (!isDrawing || !tempAnnotation) return;
+    
+    e.preventDefault();
+    const pos = getCanvasPosition(e);
+    const width = pos.x - startPosition.x;
+    const height = pos.y - startPosition.y;
+    
+    setTempAnnotation({
+      ...tempAnnotation,
+      x: width >= 0 ? startPosition.x : pos.x,
+      y: height >= 0 ? startPosition.y : pos.y,
+      width: Math.abs(width),
+      height: Math.abs(height),
+    });
+  };
+
+  const handleEnd = () => {
+    if (!isDrawing || !tempAnnotation) {
+      setIsDrawing(false);
+      setTempAnnotation(null);
+      return;
+    }
+    
+    if (tempAnnotation && typeof tempAnnotation.width === 'number' && tempAnnotation.width > 1 && typeof tempAnnotation.height === 'number' && tempAnnotation.height > 1) {
+      const newAnnotation: Annotation = {
+        id: Math.random().toString(36).substr(2, 9),
+        ...tempAnnotation,
+      } as Annotation;
+      setAnnotations((prev) => [...prev, newAnnotation]);
+      setOutputUrl(null); // Clear output url when annotations change
+    }
+    
+    setIsDrawing(false);
+    setTempAnnotation(null);
+  };
+
+  const deleteSelectedAnnotation = () => {
+    if (selectedAnnotationId) {
+      setAnnotations(prev => prev.filter(a => a.id !== selectedAnnotationId));
+      setSelectedAnnotationId(null);
+      setOutputUrl(null);
+      toast.success("Annotation removed");
+    }
+  };
+
+  const currentPageAnnotations = annotations.filter((a) => a.page === currentPage);
+
   // Load pdfjs document
   useEffect(() => {
     if (!file) {
-      setPdfDoc(null);
-      setNumPages(0);
-      setCurrentPage(1);
-      setAnnotations([]);
-      setSelectedAnnotationId(null);
+      // eslint-disable-next-line
+      reset();
       return;
     }
 
@@ -137,100 +227,6 @@ export default function AnnotatePdfPage() {
     };
   }, [pdfDoc, currentPage, zoom]);
 
-  // Clear output url when annotations change
-  useEffect(() => {
-    setOutputUrl(null);
-  }, [annotations]);
-
-  const handleUpload = (files: File[]) => {
-    if (files.length > 0) {
-      setFile(files[0]);
-      setOutputUrl(null);
-    }
-  };
-
-  const reset = () => {
-    setFile(null);
-    setAnnotations([]);
-    setSelectedAnnotationId(null);
-    setOutputUrl(null);
-  };
-
-  const getCanvasPosition = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!canvasRef.current) return { x: 0, y: 0 };
-    const rect = canvasRef.current.getBoundingClientRect();
-    const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
-    const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
-    return {
-      x: ((clientX - rect.left) / rect.width) * 100,
-      y: ((clientY - rect.top) / rect.height) * 100,
-    };
-  };
-
-  const handleStart = (e: React.MouseEvent | React.TouchEvent) => {
-    if (activeTool === "select") return;
-    
-    e.preventDefault();
-    setIsDrawing(true);
-    const pos = getCanvasPosition(e);
-    setStartPosition(pos);
-    setTempAnnotation({
-      type: activeTool,
-      page: currentPage,
-      x: pos.x,
-      y: pos.y,
-      width: 0,
-      height: 0,
-      color: currentColor,
-    });
-  };
-
-  const handleMove = (e: React.MouseEvent | React.TouchEvent) => {
-    if (!isDrawing || !tempAnnotation) return;
-    
-    e.preventDefault();
-    const pos = getCanvasPosition(e);
-    const width = pos.x - startPosition.x;
-    const height = pos.y - startPosition.y;
-    
-    setTempAnnotation({
-      ...tempAnnotation,
-      x: width >= 0 ? startPosition.x : pos.x,
-      y: height >= 0 ? startPosition.y : pos.y,
-      width: Math.abs(width),
-      height: Math.abs(height),
-    });
-  };
-
-  const handleEnd = () => {
-    if (!isDrawing || !tempAnnotation) {
-      setIsDrawing(false);
-      setTempAnnotation(null);
-      return;
-    }
-    
-    if (tempAnnotation && typeof tempAnnotation.width === 'number' && tempAnnotation.width > 1 && typeof tempAnnotation.height === 'number' && tempAnnotation.height > 1) {
-      const newAnnotation: Annotation = {
-        id: Math.random().toString(36).substr(2, 9),
-        ...tempAnnotation,
-      } as Annotation;
-      setAnnotations((prev) => [...prev, newAnnotation]);
-    }
-    
-    setIsDrawing(false);
-    setTempAnnotation(null);
-  };
-
-  const deleteSelectedAnnotation = () => {
-    if (selectedAnnotationId) {
-      setAnnotations(prev => prev.filter(a => a.id !== selectedAnnotationId));
-      setSelectedAnnotationId(null);
-      toast.success("Annotation removed");
-    }
-  };
-
-  const currentPageAnnotations = annotations.filter((a) => a.page === currentPage);
-
   return (
     <div className="h-screen w-screen flex flex-col bg-background overflow-hidden relative -mt-16 font-sans z-50">
       {/* Editor Header */}
@@ -260,7 +256,7 @@ export default function AnnotatePdfPage() {
             {outputUrl ? (
               <a
                 href={outputUrl}
-                download={outputFileName}
+                download="annotated-document.pdf"
                 className="inline-flex items-center justify-center rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 bg-primary text-primary-foreground shadow hover:bg-primary/90 h-8 sm:h-9 px-2 sm:px-4 shadow-md shadow-primary/10 gap-1.5 sm:gap-2 font-sans"
               >
                 <Download className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
