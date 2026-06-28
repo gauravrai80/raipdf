@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { recordHistory } from "@/lib/utils";
 
 
 interface Annotation {
@@ -149,6 +150,79 @@ export default function AnnotatePdfPage() {
     }
   };
 
+  const handleSave = async () => {
+    if (!file) {
+      toast.error("No file loaded.");
+      return;
+    }
+
+    try {
+      setIsProcessing(true);
+      const { PDFDocument, rgb } = await import("pdf-lib");
+      
+      const arrayBuffer = await file.arrayBuffer();
+      const pdfDoc = await PDFDocument.load(arrayBuffer);
+      const pages = pdfDoc.getPages();
+
+      for (const ann of annotations) {
+        const pageIdx = ann.page - 1;
+        if (pageIdx < 0 || pageIdx >= pages.length) continue;
+
+        const targetPage = pages[pageIdx];
+        const { width, height } = targetPage.getSize();
+
+        const annWidth = (ann.width / 100) * width;
+        const annHeight = (ann.height / 100) * height;
+        const x = (ann.x / 100) * width;
+        const y = height - ((ann.y + ann.height) / 100) * height;
+
+        const r = parseInt(ann.color.slice(1, 3), 16) / 255;
+        const g = parseInt(ann.color.slice(3, 5), 16) / 255;
+        const b = parseInt(ann.color.slice(5, 7), 16) / 255;
+
+        if (ann.type === "highlight") {
+          targetPage.drawRectangle({
+            x,
+            y,
+            width: annWidth,
+            height: annHeight,
+            color: rgb(r, g, b),
+            opacity: 0.4,
+          });
+        } else if (ann.type === "underline") {
+          targetPage.drawRectangle({
+            x,
+            y,
+            width: annWidth,
+            height: 2,
+            color: rgb(r, g, b),
+          });
+        } else if (ann.type === "strikeout") {
+          targetPage.drawRectangle({
+            x,
+            y: y + (annHeight / 2) - 1,
+            width: annWidth,
+            height: 2,
+            color: rgb(r, g, b),
+          });
+        }
+      }
+
+      const pdfBytes = await pdfDoc.save();
+      const blob = new Blob([pdfBytes as any], { type: "application/pdf" });
+      const url = URL.createObjectURL(blob);
+      
+      setOutputUrl(url);
+      toast.success("Annotations saved successfully!");
+      recordHistory("Annotate PDF");
+    } catch (error) {
+      console.error("Error saving annotations:", error);
+      toast.error("Failed to save annotations.");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   const currentPageAnnotations = annotations.filter((a) => a.page === currentPage);
 
   // Load pdfjs document
@@ -264,10 +338,7 @@ export default function AnnotatePdfPage() {
               </a>
             ) : (
               <Button
-                onClick={async () => {
-                  if (!file) return;
-                  toast.success("In a full implementation, this would save your annotations to a PDF!");
-                }}
+                onClick={handleSave}
                 disabled={isProcessing}
                 className="shadow-md shadow-primary/10 gap-1.5 sm:gap-2 text-xs h-8 sm:h-9 px-2 sm:px-4"
               >
