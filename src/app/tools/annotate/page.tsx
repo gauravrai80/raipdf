@@ -452,7 +452,7 @@ export default function AnnotatePdfPage() {
                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                       />
                       <span 
-                        className="w-5 h-5 rounded-full transition-transform group-hover:scale-110"
+                        className="w-5 h-5 rounded-full transition-transform group-hover:scale-110 pointer-events-none"
                         style={{ 
                           background: !["#ffeb3b", "#4caf50", "#00bcd4", "#e91e63", "#2196f3"].includes(currentColor) 
                             ? currentColor 
