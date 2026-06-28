@@ -93,8 +93,8 @@ export default function ToolsPage() {
       />
 
       {/* Tool Search & Category Filter Bar */}
-      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center border-b border-border pb-4">
-        <div className="flex items-center gap-2 overflow-x-auto scrollbar-none">
+      <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center border-b border-border pb-4 w-full overflow-hidden">
+        <div className="flex items-center gap-2 overflow-x-auto w-full scrollbar-none">
           {CATEGORIES.map((category) => (
             <AppButton
               key={category.id}
