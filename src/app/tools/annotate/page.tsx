@@ -442,6 +442,24 @@ export default function AnnotatePdfPage() {
                         style={{ backgroundColor: color }}
                       />
                     ))}
+
+                    {/* Custom Color Picker */}
+                    <div className="relative flex items-center justify-center w-8 h-8 rounded-full border-2 border-dashed border-muted-foreground/40 hover:border-primary transition-all group overflow-hidden shrink-0">
+                      <input
+                        type="color"
+                        value={currentColor}
+                        onChange={(e) => setCurrentColor(e.target.value)}
+                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                      />
+                      <span 
+                        className="w-5 h-5 rounded-full transition-transform group-hover:scale-110"
+                        style={{ 
+                          background: !["#ffeb3b", "#4caf50", "#00bcd4", "#e91e63", "#2196f3"].includes(currentColor) 
+                            ? currentColor 
+                            : "linear-gradient(45deg, #ff0000, #00ff00, #0000ff)" 
+                        }}
+                      />
+                    </div>
                   </div>
                 </div>
               )}
@@ -478,7 +496,9 @@ export default function AnnotatePdfPage() {
             <div className="flex-1 overflow-auto p-4 sm:p-8 flex items-start justify-center">
               <div
                 ref={canvasContainerRef}
-                className="relative bg-white dark:bg-zinc-950 rounded-xl border border-border shadow-lg overflow-hidden select-none"
+                className={`relative bg-white dark:bg-zinc-950 rounded-xl border border-border shadow-lg overflow-hidden select-none ${
+                  activeTool !== "select" ? "touch-none" : ""
+                }`}
                 style={{
                   width: canvasDimensions.width ? `${canvasDimensions.width}px` : "auto",
                   height: canvasDimensions.height ? `${canvasDimensions.height}px` : "auto",
