@@ -6,7 +6,7 @@ import { AppButton } from "@/components/ui/AppButton";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { 
   FileText, Sparkles, HardDrive, UploadCloud, ChevronRight,
-  Minimize, Combine, Split, Edit, Image, Lock, Unlock, Trash2, Type, Scan
+  Minimize, Combine, Split, Edit, Image, Lock, Unlock, Trash2, Type, Scan, Wrench
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -40,6 +40,8 @@ const getOperationDetails = (op: string) => {
       return { icon: Unlock, color: "text-violet-500 bg-violet-500/10 border-violet-500/20" };
     case "Add Text to PDF":
       return { icon: Type, color: "text-sky-500 bg-sky-500/10 border-sky-500/20" };
+    case "Repair PDF":
+      return { icon: Wrench, color: "text-yellow-500 bg-yellow-500/10 border-yellow-500/20" };
     default:
       return { icon: FileText, color: "text-muted-foreground bg-secondary border-border" };
   }

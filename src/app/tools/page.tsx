@@ -46,7 +46,7 @@ const ALL_TOOLS: ToolItem[] = [
   // Optimize
   { title: "Compress PDF", description: "Reduce file size while optimizing for maximal PDF visual quality.", icon: <Minimize className="h-6 w-6" />, href: "/tools/compress", color: "green", category: "optimize", isPopular: true },
   { title: "Zip Creator", description: "Compress files and folders into a ZIP archive, preserving directory structure.", icon: <FolderArchive className="h-6 w-6" />, href: "/tools/zip-creator", color: "purple", category: "optimize" },
-  { title: "Repair PDF", description: "Fix and rebuild corrupted, damaged, or unreadable PDF files.", icon: <Wrench className="h-6 w-6" />, href: "/tools/repair", color: "yellow", category: "optimize", isComingSoon: true },
+  { title: "Repair PDF", description: "Fix and rebuild corrupted, damaged, or unreadable PDF files.", icon: <Wrench className="h-6 w-6" />, href: "/tools/repair", color: "yellow", category: "optimize" },
 
   // Convert
   { title: "PDF to Word", description: "Convert your PDFs to editable Microsoft Word files.", icon: <FileText className="h-6 w-6" />, href: "/tools/pdf-to-word", color: "blue", category: "convert", isPopular: true },
