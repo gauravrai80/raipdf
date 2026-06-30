@@ -18,7 +18,8 @@ import {
   MessageSquare,
   HelpCircle,
   FileUp,
-  Fingerprint
+  Fingerprint,
+  Search
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
@@ -61,6 +62,39 @@ export default function Home() {
           >
             Edit, convert, compress and understand documents faster with AI-powered PDF tools designed for professional workflows.
           </motion.p>
+          
+          {/* Homepage Search Bar */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.25 }}
+            className="w-full max-w-md mx-auto mb-10 px-4"
+          >
+            <form onSubmit={(e) => {
+              e.preventDefault();
+              const formData = new FormData(e.currentTarget);
+              const q = formData.get("q") as string;
+              if (q.trim()) {
+                router.push(`/tools?search=${encodeURIComponent(q.trim())}`);
+              } else {
+                router.push("/tools");
+              }
+            }} className="relative flex items-center w-full">
+              <Search className="absolute left-4 w-5 h-5 text-muted-foreground" />
+              <input
+                type="text"
+                name="q"
+                placeholder="Search 30+ tools (e.g. zip, merge, compress)..."
+                className="w-full pl-12 pr-28 py-3.5 rounded-2xl border border-border bg-card/60 backdrop-blur-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-semibold shadow-md transition-all duration-200"
+              />
+              <button
+                type="submit"
+                className="absolute right-2 px-4 py-2 bg-primary text-primary-foreground text-xs font-bold rounded-xl hover:bg-primary/90 transition-colors shadow-sm"
+              >
+                Search
+              </button>
+            </form>
+          </motion.div>
           
           <motion.div 
             initial={{ opacity: 0, y: 20 }}

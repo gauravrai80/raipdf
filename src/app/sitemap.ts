@@ -10,7 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "organize", "page-numbers", "pdf-to-jpg",
     "pdf-to-word", "ppt-to-pdf", "protect", "remove-pages", "repair", 
     "rotate", "sign", "split", "summarize", "translate", "unlock", 
-    "watermark", "word-to-pdf"
+    "watermark", "word-to-pdf", "zip-creator"
   ]
 
   const toolRoutes = tools.map((tool) => ({

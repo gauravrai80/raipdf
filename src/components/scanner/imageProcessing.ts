@@ -16,7 +16,7 @@ export function estimateDimensions(imgWidth: number, imgHeight: number, corners:
   const topWidth = Math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2);
   const bottomWidth = Math.sqrt((x2 - x3) ** 2 + (y2 - y3) ** 2);
   const leftHeight = Math.sqrt((x3 - x0) ** 2 + (y3 - y0) ** 2);
-  const rightHeight = Math.sqrt((x2 - y1) ** 2 + (y2 - y1) ** 2); // approximate right height
+  const rightHeight = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2); // approximate right height
 
   const targetWidth = Math.max(100, Math.round((topWidth + bottomWidth) / 2));
   const targetHeight = Math.max(100, Math.round((leftHeight + rightHeight) / 2));

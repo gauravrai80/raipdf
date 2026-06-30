@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { AppButton } from "@/components/ui/AppButton";
@@ -8,7 +9,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Combine, Scissors, Minimize, FileText, Type, FileImage, FileLock2, LockOpen,
   FileMinus, FileOutput, Layers, RotateCw, Wrench, Presentation, Table, ImagePlus,
-  Baseline, PenTool, PenLine, Droplet, Hash, Scan, Sparkles, MessageSquare, Languages
+  Baseline, PenTool, PenLine, Droplet, Hash, Scan, Sparkles, MessageSquare, Languages,
+  FolderArchive, Search
 } from "lucide-react";
 
 interface ToolItem {
@@ -43,6 +45,7 @@ const ALL_TOOLS: ToolItem[] = [
 
   // Optimize
   { title: "Compress PDF", description: "Reduce file size while optimizing for maximal PDF visual quality.", icon: <Minimize className="h-6 w-6" />, href: "/tools/compress", color: "green", category: "optimize", isPopular: true },
+  { title: "Zip Creator", description: "Compress files and folders into a ZIP archive, preserving directory structure.", icon: <FolderArchive className="h-6 w-6" />, href: "/tools/zip-creator", color: "purple", category: "optimize" },
   { title: "Repair PDF", description: "Fix and rebuild corrupted, damaged, or unreadable PDF files.", icon: <Wrench className="h-6 w-6" />, href: "/tools/repair", color: "yellow", category: "optimize", isComingSoon: true },
 
   // Convert
@@ -74,9 +77,17 @@ const ALL_TOOLS: ToolItem[] = [
   { title: "Translate PDF", description: "Translate your PDF files into 50+ languages with neural AI.", icon: <Languages className="h-6 w-6" />, href: "/tools/translate", color: "blue", category: "ai", isComingSoon: true },
 ];
 
-export default function ToolsPage() {
+function ToolsPageContent() {
   const [activeCategory, setActiveCategory] = useState("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const searchParams = useSearchParams();
+
+  useEffect(() => {
+    const query = searchParams.get("search");
+    if (query) {
+      setSearchQuery(query);
+    }
+  }, [searchParams]);
 
   const filteredTools = ALL_TOOLS.filter(
     (tool) =>
@@ -108,13 +119,14 @@ export default function ToolsPage() {
           ))}
         </div>
 
-        <div className="w-full md:w-80">
+        <div className="w-full md:w-80 relative flex items-center">
+          <Search className="absolute left-3 w-4 h-4 text-muted-foreground pointer-events-none" />
           <input
             type="text"
             placeholder="Search for tools..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full px-4 py-1.5 rounded-xl border border-border bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-primary text-sm font-semibold"
+            className="w-full pl-9 pr-4 py-1.5 rounded-xl border border-border bg-card text-foreground focus:outline-none focus:ring-1 focus:ring-primary text-sm font-semibold"
           />
         </div>
       </div>
@@ -150,5 +162,17 @@ export default function ToolsPage() {
         </AnimatePresence>
       </motion.div>
     </div>
+  );
+}
+
+export default function ToolsPage() {
+  return (
+    <Suspense fallback={
+      <div className="w-full max-w-7xl mx-auto p-12 text-center text-muted-foreground">
+        Loading tools...
+      </div>
+    }>
+      <ToolsPageContent />
+    </Suspense>
   );
 }
