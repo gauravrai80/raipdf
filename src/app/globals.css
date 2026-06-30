@@ -63,6 +63,7 @@
   --radius-3xl: calc(var(--radius) + 12px);
   
   --animate-shimmer: shimmer 2s linear infinite;
+  --animate-scanline: scanline 4s ease-in-out infinite;
   
   @keyframes shimmer {
     from {
@@ -70,6 +71,20 @@
     }
     to {
       backgroundPosition: -200% 0;
+    }
+  }
+
+  @keyframes scanline {
+    0%, 100% {
+      top: 0%;
+      opacity: 0;
+    }
+    5%, 95% {
+      opacity: 0.8;
+    }
+    50% {
+      top: 100%;
+      opacity: 0.8;
     }
   }
 }

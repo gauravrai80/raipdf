@@ -17,7 +17,7 @@ import {
   Zap, 
   MessageSquare,
   HelpCircle,
-  FileUp,
+  Scan,
   Fingerprint,
   Search
 } from "lucide-react";
@@ -122,17 +122,24 @@ export default function Home() {
             className="mt-20 w-full max-w-4xl"
           >
             <div 
-              onClick={() => router.push("/tools/merge")}
-              className="bg-card border-2 border-dashed border-border rounded-2xl p-16 flex flex-col items-center justify-center transition-all duration-300 hover:border-primary/50 hover:bg-primary/5 group cursor-pointer shadow-sm relative overflow-hidden"
+              onClick={() => router.push("/tools/document-scanner")}
+              className="bg-card border border-border rounded-3xl p-16 flex flex-col items-center justify-center transition-all duration-500 hover:border-primary/40 hover:shadow-[0_0_50px_rgba(183,0,17,0.08)] group cursor-pointer shadow-sm relative overflow-hidden w-full"
             >
+              {/* Hover Scanline Laser Animation */}
+              <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-scanline pointer-events-none" />
+              
               <div className="absolute inset-0 bg-gradient-to-b from-transparent to-secondary/20 pointer-events-none" />
-              <div className="h-20 w-20 bg-secondary dark:bg-zinc-800 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/10 transition-all duration-300">
-                <FileUp className="h-10 w-10 text-muted-foreground group-hover:text-primary transition-colors" />
+              <div className="h-20 w-20 bg-secondary dark:bg-zinc-900 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary transition-all duration-500 border border-border group-hover:border-primary/20 shadow-sm">
+                <Scan className="h-10 w-10 text-muted-foreground group-hover:text-primary transition-colors duration-500" />
               </div>
-              <h3 className="text-2xl font-bold text-foreground mb-2">Drop your PDF files here</h3>
-              <p className="text-muted-foreground text-sm mb-6">or click to browse your files</p>
-              <AppButton variant="secondary" className="group-hover:border-primary group-hover:text-primary transition-colors">
-                Choose File
+              <h3 className="text-2xl sm:text-3xl font-bold text-foreground mb-3 tracking-tight group-hover:text-primary transition-colors duration-500">
+                Scan & Enhance Documents
+              </h3>
+              <p className="text-muted-foreground text-sm max-w-lg mb-8 leading-relaxed">
+                Scan invoices, receipts, or paper documents with your camera, auto-detect edges, enhance legibility, and export to high-quality PDF.
+              </p>
+              <AppButton variant="secondary" className="group-hover:border-primary group-hover:text-primary group-hover:bg-primary/5 transition-all duration-300 px-8 py-5 rounded-xl font-semibold">
+                Start Scanning
               </AppButton>
             </div>
           </motion.div>
