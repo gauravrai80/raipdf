@@ -311,7 +311,7 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
               })}
 
               {/* Edge Detection Badge */}
-              <div className="absolute top-4 right-4 bg-primary/95 text-primary-foreground px-3 py-1 rounded-full flex items-center gap-1.5 backdrop-blur-md shadow-lg z-25 text-xs font-semibold">
+              <div className="absolute top-4 right-4 hidden md:flex bg-primary/95 text-primary-foreground px-3 py-1 rounded-full items-center gap-1.5 backdrop-blur-md shadow-lg z-25 text-xs font-semibold">
                 <Wand2 className="w-3.5 h-3.5" />
                 <span>Adjust Cropping</span>
               </div>
@@ -319,7 +319,7 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
           )}
 
           {/* Quick buttons */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 bg-background/90 dark:bg-zinc-900/90 border border-border px-3 py-1.5 rounded-full shadow-lg z-30 backdrop-blur-sm">
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 hidden md:flex items-center gap-2 bg-background/90 dark:bg-zinc-900/90 border border-border px-3 py-1.5 rounded-full shadow-lg z-30 backdrop-blur-sm">
             <button
               onClick={runAutoDetect}
               className="text-xs font-semibold px-3 py-1 hover:bg-secondary rounded-full transition-colors text-foreground"

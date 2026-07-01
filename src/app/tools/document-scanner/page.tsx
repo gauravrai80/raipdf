@@ -6,7 +6,7 @@ import { ScannerUpload } from "@/components/scanner/ScannerUpload";
 import { ScannerPreview } from "@/components/scanner/ScannerPreview";
 import { ProcessingDialog } from "@/components/scanner/ProcessingDialog";
 import { CameraCapture } from "@/components/scanner/CameraCapture";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { MobileScannerFlow } from "@/components/scanner/MobileScannerFlow";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft, Scan } from "lucide-react";
 import Link from "next/link";
@@ -14,6 +14,16 @@ import Link from "next/link";
 export default function DocumentScannerPage() {
   const { pages, resetWorkspace } = useScannerStore();
   const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    checkMobile();
+    window.addEventListener("resize", checkMobile);
+    return () => window.removeEventListener("resize", checkMobile);
+  }, []);
 
   // Clean up store URLs when leaving the page to avoid memory leaks
   useEffect(() => {
@@ -21,6 +31,15 @@ export default function DocumentScannerPage() {
       resetWorkspace();
     };
   }, [resetWorkspace]);
+
+  if (isMobile) {
+    return (
+      <div className="w-full min-h-screen bg-zinc-950 text-zinc-50 flex flex-col relative animate-fade-in">
+        <MobileScannerFlow />
+        <ProcessingDialog />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full max-w-7xl mx-auto space-y-6 p-4 sm:p-6 animate-fade-in">
