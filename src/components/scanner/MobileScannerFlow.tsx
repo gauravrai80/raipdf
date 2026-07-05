@@ -133,7 +133,11 @@ export function MobileScannerFlow() {
       try {
         setCameraError(null);
         const initialStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
+          video: {
+            facingMode: "environment",
+            width: { ideal: 3840 },
+            height: { ideal: 2160 },
+          },
         });
 
         const allDevices = await navigator.mediaDevices.enumerateDevices();
@@ -173,8 +177,18 @@ export function MobileScannerFlow() {
   const startCamera = async (deviceId: string) => {
     try {
       stopCamera();
-      const constraints: MediaStreamConstraints = {
-        video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "environment" },
+      const constraints: any = {
+        video: {
+          deviceId: deviceId ? { exact: deviceId } : undefined,
+          facingMode: deviceId ? undefined : "environment",
+          width: { ideal: 3840 },
+          height: { ideal: 2160 },
+          advanced: [
+            { focusMode: "continuous" },
+            { whiteBalanceMode: "continuous" },
+            { exposureMode: "continuous" }
+          ]
+        }
       };
       const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
       setStream(mediaStream);
@@ -184,7 +198,12 @@ export function MobileScannerFlow() {
     } catch (err) {
       console.error("Camera switch error:", err);
       try {
-        const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        });
         setStream(fallbackStream);
         if (videoRef.current) videoRef.current.srcObject = fallbackStream;
       } catch (fErr) {
@@ -597,9 +616,33 @@ export function MobileScannerFlow() {
               <ArrowLeft className="w-4 h-4" />
               Retake
             </button>
-            <span className="text-sm font-bold tracking-wide">
-              Page {pages.findIndex((p) => p.id === activePage.id) + 1} of {pages.length}
-            </span>
+            <div className="flex items-center gap-1.5 bg-zinc-900/80 px-2.5 py-1 rounded-full border border-zinc-800">
+              <button
+                onClick={() => {
+                  const idx = pages.findIndex((p) => p.id === activePage.id);
+                  if (idx > 0) setCurrentPage(pages[idx - 1].id);
+                }}
+                disabled={pages.findIndex((p) => p.id === activePage.id) === 0}
+                className="p-1 rounded-full hover:bg-zinc-850 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                aria-label="Previous Page"
+              >
+                <ChevronLeft className="w-4 h-4 text-white" />
+              </button>
+              <span className="text-xs font-bold tracking-wide min-w-[70px] text-center select-none text-zinc-200">
+                Page {pages.findIndex((p) => p.id === activePage.id) + 1} of {pages.length}
+              </span>
+              <button
+                onClick={() => {
+                  const idx = pages.findIndex((p) => p.id === activePage.id);
+                  if (idx < pages.length - 1) setCurrentPage(pages[idx + 1].id);
+                }}
+                disabled={pages.findIndex((p) => p.id === activePage.id) === pages.length - 1}
+                className="p-1 rounded-full hover:bg-zinc-850 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                aria-label="Next Page"
+              >
+                <ChevronRight className="w-4 h-4 text-white" />
+              </button>
+            </div>
             <button
               onClick={() => setMobileStep("download")}
               className="h-9 px-4 bg-primary text-white text-xs font-bold rounded-full shadow flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
@@ -608,6 +651,64 @@ export function MobileScannerFlow() {
               <Check className="w-3.5 h-3.5" />
             </button>
           </div>
+
+          {/* Mini Page Strip for navigation */}
+          {pages.length > 0 && (
+            <div className="bg-zinc-950 border-b border-zinc-900 py-3 px-4 flex gap-3 overflow-x-auto shrink-0 select-none custom-scrollbar items-center">
+              {pages.map((p, idx) => {
+                const isSelected = p.id === activePage.id;
+                return (
+                  <div
+                    key={p.id}
+                    onClick={() => setCurrentPage(p.id)}
+                    className={cn(
+                      "group/thumb relative w-12 h-16 rounded-lg border-2 overflow-hidden shrink-0 cursor-pointer transition-all hover:scale-105 active:scale-95",
+                      isSelected
+                        ? "border-primary bg-primary/5 shadow-md shadow-primary/10"
+                        : "border-zinc-800 hover:border-zinc-700 bg-zinc-900"
+                    )}
+                  >
+                    <img
+                      src={p.croppedUrl || p.originalUrl}
+                      alt={`Page ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute bottom-0 inset-x-0 bg-black/70 text-[8px] font-bold text-center text-zinc-300 py-0.5 border-t border-zinc-800/50">
+                      P.{idx + 1}
+                    </div>
+
+                    {/* Delete button on thumbnail */}
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        removePage(p.id);
+                        const remaining = useScannerStore.getState().pages.filter((page) => page.id !== p.id);
+                        if (remaining.length === 0) {
+                          setMobileStep("upload");
+                        } else {
+                          // Select another page
+                          setCurrentPage(remaining[0].id);
+                        }
+                      }}
+                      className="absolute top-0.5 right-0.5 p-0.5 bg-red-500/80 hover:bg-red-600 rounded-full text-white opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-200"
+                      title="Delete page"
+                    >
+                      <Trash2 className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                );
+              })}
+
+              {/* Add page button */}
+              <button
+                onClick={() => setMobileStep("camera")}
+                className="w-12 h-16 border-2 border-dashed border-zinc-800 hover:border-primary hover:bg-primary/5 rounded-lg flex flex-col items-center justify-center text-zinc-500 hover:text-primary transition-all shrink-0 active:scale-95"
+                title="Add new page"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </div>
+          )}
 
           {/* Interactive Document Area */}
           <div className="flex-1 w-full bg-black relative min-h-0 flex items-center justify-center p-2">

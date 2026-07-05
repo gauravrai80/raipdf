@@ -36,7 +36,11 @@ export function CameraCapture({ isOpen, onClose }: CameraCaptureProps) {
 
         // Request initial permission
         const initialStream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
+          video: {
+            facingMode: "environment",
+            width: { ideal: 3840 },
+            height: { ideal: 2160 },
+          },
         });
 
         // Enumerate video devices
@@ -78,8 +82,18 @@ export function CameraCapture({ isOpen, onClose }: CameraCaptureProps) {
   const startStream = async (deviceId: string) => {
     try {
       stopStream();
-      const constraints: MediaStreamConstraints = {
-        video: deviceId ? { deviceId: { exact: deviceId } } : { facingMode: "environment" },
+      const constraints: any = {
+        video: {
+          deviceId: deviceId ? { exact: deviceId } : undefined,
+          facingMode: deviceId ? undefined : "environment",
+          width: { ideal: 3840 },
+          height: { ideal: 2160 },
+          advanced: [
+            { focusMode: "continuous" },
+            { whiteBalanceMode: "continuous" },
+            { exposureMode: "continuous" }
+          ]
+        }
       };
       const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
       setStream(mediaStream);
@@ -90,7 +104,12 @@ export function CameraCapture({ isOpen, onClose }: CameraCaptureProps) {
       console.error("Error switching cameras:", err);
       // Fallback
       try {
-        const fallbackStream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        });
         setStream(fallbackStream);
         if (videoRef.current) videoRef.current.srcObject = fallbackStream;
       } catch (fErr) {

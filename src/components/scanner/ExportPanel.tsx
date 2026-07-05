@@ -233,7 +233,7 @@ export function ExportPanel() {
           <select
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as any)}
-            className="bg-secondary dark:bg-zinc-800 border-border text-foreground rounded-lg text-xs font-semibold px-2 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none max-w-[130px] sm:max-w-none truncate"
+            className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
           >
             <option value="pdf-high">PDF (High Quality)</option>
             <option value="pdf-compressed">PDF (Compressed)</option>
@@ -251,7 +251,7 @@ export function ExportPanel() {
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(e.target.value as any)}
-                className="bg-secondary dark:bg-zinc-800 border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none"
+                className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
               >
                 <option value="a4">A4</option>
                 <option value="letter">Letter</option>
@@ -267,7 +267,7 @@ export function ExportPanel() {
               <select
                 value={margin}
                 onChange={(e) => setMargin(e.target.value as any)}
-                className="bg-secondary dark:bg-zinc-800 border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none"
+                className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
               >
                 <option value="none">None</option>
                 <option value="small">Small</option>
