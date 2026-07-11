@@ -5,17 +5,61 @@ import { useScannerStore } from "./store";
 import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
 import JSZip from "jszip";
 import Tesseract from "tesseract.js";
-import { Download, FileText, Check, Sparkles } from "lucide-react";
+import { Download } from "lucide-react";
 import { AppButton } from "@/components/ui/AppButton";
 import { toast } from "sonner";
 import { recordHistory } from "@/lib/utils";
 
+type ScannerExportFormat = "pdf-high" | "pdf-compressed" | "jpg" | "png";
+type PageSize = "a4" | "letter" | "legal" | "original";
+type ExportMargin = "none" | "small" | "medium" | "large";
+
+interface OcrWord {
+  text: string;
+  bbox: {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  };
+}
+
+const isOcrWord = (value: unknown): value is OcrWord => {
+  if (!value || typeof value !== "object") return false;
+
+  const word = value as Partial<OcrWord>;
+  const bbox = word.bbox;
+
+  return (
+    typeof word.text === "string" &&
+    !!bbox &&
+    typeof bbox.x0 === "number" &&
+    typeof bbox.y0 === "number" &&
+    typeof bbox.x1 === "number" &&
+    typeof bbox.y1 === "number"
+  );
+};
+
+const getOcrWords = (data: unknown): OcrWord[] => {
+  const words = (data as { words?: unknown }).words;
+
+  if (Array.isArray(words)) {
+    return words.filter(isOcrWord);
+  }
+
+  if (words && typeof words === "object") {
+    return Object.values(words).filter(isOcrWord);
+  }
+
+  return [];
+};
+
 export function ExportPanel() {
   const { pages, enableOcr, exportFormat, setExportFormat, setIsProcessing } = useScannerStore();
 
-  const [pageSize, setPageSize] = useState<"a4" | "letter" | "legal" | "original">("a4");
-  const [quality, setQuality] = useState<"high" | "balanced" | "compressed">("high");
-  const [margin, setMargin] = useState<"none" | "small" | "medium" | "large">("none");
+  const [pageSize, setPageSize] = useState<PageSize>("a4");
+  const [quality] = useState<"high" | "balanced" | "compressed">("high");
+  const [margin, setMargin] = useState<ExportMargin>("none");
 
   const dataUrlToArrayBuffer = (dataUrl: string) => {
     const base64 = dataUrl.split(",")[1];
@@ -138,7 +182,7 @@ export function ExportPanel() {
 
             try {
               const ocrResult = await Tesseract.recognize(page.croppedUrl, "eng");
-              const ocrWords = (ocrResult.data as any).words;
+              const ocrWords = getOcrWords(ocrResult.data);
 
               // Scale factors from original cropped image to drawn PDF position
               const scaleX = drawWidth / img.width;
@@ -196,7 +240,6 @@ export function ExportPanel() {
 
         pages.forEach((p, idx) => {
           const extension = exportFormat === "jpg" ? "jpg" : "png";
-          const mimeType = exportFormat === "jpg" ? "image/jpeg" : "image/png";
 
           // Parse base64
           const base64 = p.croppedUrl.split(",")[1];
@@ -232,7 +275,7 @@ export function ExportPanel() {
           <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase shrink-0">Format:</span>
           <select
             value={exportFormat}
-            onChange={(e) => setExportFormat(e.target.value as any)}
+            onChange={(e) => setExportFormat(e.target.value as ScannerExportFormat)}
             className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
           >
             <option value="pdf-high">PDF (High Quality)</option>
@@ -250,7 +293,7 @@ export function ExportPanel() {
               <span className="text-xs font-bold text-muted-foreground uppercase">Size:</span>
               <select
                 value={pageSize}
-                onChange={(e) => setPageSize(e.target.value as any)}
+                onChange={(e) => setPageSize(e.target.value as PageSize)}
                 className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
               >
                 <option value="a4">A4</option>
@@ -266,7 +309,7 @@ export function ExportPanel() {
               <span className="text-xs font-bold text-muted-foreground uppercase">Margins:</span>
               <select
                 value={margin}
-                onChange={(e) => setMargin(e.target.value as any)}
+                onChange={(e) => setMargin(e.target.value as ExportMargin)}
                 className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
               >
                 <option value="none">None</option>

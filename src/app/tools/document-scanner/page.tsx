@@ -34,7 +34,7 @@ export default function DocumentScannerPage() {
 
   if (isMobile) {
     return (
-      <div className="w-full min-h-screen bg-zinc-950 text-zinc-50 flex flex-col relative animate-fade-in">
+      <div className="fixed inset-0 z-70 bg-zinc-950 text-zinc-50 flex flex-col overflow-hidden animate-fade-in">
         <MobileScannerFlow />
         <ProcessingDialog />
       </div>

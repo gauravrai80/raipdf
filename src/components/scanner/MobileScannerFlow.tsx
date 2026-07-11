@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useScannerStore, Adjustments } from "./store";
 import { DocumentCanvas } from "./DocumentCanvas";
 import { recordHistory, cn } from "@/lib/utils";
@@ -36,6 +36,24 @@ import {
   Undo2,
 } from "lucide-react";
 
+type MobileExportFormat = "pdf-high" | "pdf-compressed" | "jpg" | "png";
+
+interface CameraTrackConstraintSet extends MediaTrackConstraintSet {
+  focusMode?: string;
+  whiteBalanceMode?: string;
+  exposureMode?: string;
+}
+
+interface OcrWord {
+  text: string;
+  bbox: {
+    x0: number;
+    y0: number;
+    x1: number;
+    y1: number;
+  };
+}
+
 export function MobileScannerFlow() {
   const {
     pages,
@@ -59,7 +77,6 @@ export function MobileScannerFlow() {
   const [activeTab, setActiveTab] = useState<"crop" | "filter" | "adjust">("crop");
   
   // Camera state
-  const [stream, setStream] = useState<MediaStream | null>(null);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [activeDeviceId, setActiveDeviceId] = useState<string>("");
   const [isFrontCamera, setIsFrontCamera] = useState(false);
@@ -74,8 +91,11 @@ export function MobileScannerFlow() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const activePage = pages.find((p) => p.id === currentPageId) || pages[0];
+  const activePageIndex = activePage ? pages.findIndex((p) => p.id === activePage.id) : -1;
+  const safePreviewPageIndex = pages.length > 0 ? Math.min(previewPageIndex, pages.length - 1) : 0;
 
   // Auto-detect corners logic simulation
   const runAutoDetect = () => {
@@ -122,6 +142,61 @@ export function MobileScannerFlow() {
     { id: "cleanpaper", label: "Clean Paper", icon: <Eraser className="w-4 h-4" /> },
   ];
 
+  const attachStream = useCallback((mediaStream: MediaStream) => {
+    streamRef.current = mediaStream;
+    if (videoRef.current) {
+      videoRef.current.srcObject = mediaStream;
+    }
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+  }, []);
+
+  const startCamera = useCallback(async (deviceId: string) => {
+    try {
+      stopCamera();
+      const constraints: MediaStreamConstraints = {
+        video: {
+          deviceId: deviceId ? { exact: deviceId } : undefined,
+          facingMode: deviceId ? undefined : "environment",
+          width: { ideal: 3840 },
+          height: { ideal: 2160 },
+          advanced: [
+            { focusMode: "continuous" },
+            { whiteBalanceMode: "continuous" },
+            { exposureMode: "continuous" }
+          ] as CameraTrackConstraintSet[],
+        }
+      };
+      const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+      setCameraError(null);
+      attachStream(mediaStream);
+    } catch (err) {
+      console.error("Camera switch error:", err);
+      try {
+        const fallbackStream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            width: { ideal: 1920 },
+            height: { ideal: 1080 }
+          }
+        });
+        setCameraError(null);
+        attachStream(fallbackStream);
+      } catch (fErr) {
+        console.error("Camera fallback error:", fErr);
+        setCameraError("Could not connect to camera.");
+      }
+    }
+  }, [attachStream, stopCamera]);
+
   // Camera permissions & Initialization
   useEffect(() => {
     if (mobileStep !== "camera") {
@@ -131,7 +206,11 @@ export function MobileScannerFlow() {
 
     async function initCamera() {
       try {
-        setCameraError(null);
+        if (!navigator.mediaDevices?.getUserMedia) {
+          setCameraError("Camera is unavailable in this browser. Try opening RaiPDF in a secure browser tab.");
+          return;
+        }
+
         const initialStream = await navigator.mediaDevices.getUserMedia({
           video: {
             facingMode: "environment",
@@ -159,10 +238,10 @@ export function MobileScannerFlow() {
 
         if (activeId) {
           initialStream.getTracks().forEach((t) => t.stop());
-          startCamera(activeId);
+          await startCamera(activeId);
         } else {
-          setStream(initialStream);
-          if (videoRef.current) videoRef.current.srcObject = initialStream;
+          setCameraError(null);
+          attachStream(initialStream);
         }
       } catch (err) {
         console.error("Camera error:", err);
@@ -170,54 +249,9 @@ export function MobileScannerFlow() {
       }
     }
 
-    initCamera();
+    void initCamera();
     return () => stopCamera();
-  }, [mobileStep]);
-
-  const startCamera = async (deviceId: string) => {
-    try {
-      stopCamera();
-      const constraints: any = {
-        video: {
-          deviceId: deviceId ? { exact: deviceId } : undefined,
-          facingMode: deviceId ? undefined : "environment",
-          width: { ideal: 3840 },
-          height: { ideal: 2160 },
-          advanced: [
-            { focusMode: "continuous" },
-            { whiteBalanceMode: "continuous" },
-            { exposureMode: "continuous" }
-          ]
-        }
-      };
-      const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
-      setStream(mediaStream);
-      if (videoRef.current) {
-        videoRef.current.srcObject = mediaStream;
-      }
-    } catch (err) {
-      console.error("Camera switch error:", err);
-      try {
-        const fallbackStream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            width: { ideal: 1920 },
-            height: { ideal: 1080 }
-          }
-        });
-        setStream(fallbackStream);
-        if (videoRef.current) videoRef.current.srcObject = fallbackStream;
-      } catch (fErr) {
-        setCameraError("Could not connect to camera.");
-      }
-    }
-  };
-
-  const stopCamera = () => {
-    if (stream) {
-      stream.getTracks().forEach((track) => track.stop());
-      setStream(null);
-    }
-  };
+  }, [attachStream, mobileStep, startCamera, stopCamera]);
 
   const switchCamera = () => {
     if (devices.length <= 1) return;
@@ -285,6 +319,10 @@ export function MobileScannerFlow() {
           setIsCapturing(false);
           toast.error("Capture failed");
         });
+    } else {
+      setIsCapturing(false);
+      setIsFlashActive(false);
+      toast.error("Capture failed");
     }
   };
 
@@ -300,6 +338,7 @@ export function MobileScannerFlow() {
           setCurrentPage(newPage.id);
         }
         setMobileStep("edit");
+        e.target.value = "";
       }, 100);
     }
   };
@@ -357,8 +396,8 @@ export function MobileScannerFlow() {
           const imageBytes = dataUrlToArrayBuffer(compressedDataUrl);
           const embeddedImage = await pdfDoc.embedJpg(imageBytes);
 
-          let pageW = 595.27; // A4
-          let pageH = 841.89;
+          const pageW = 595.27; // A4
+          const pageH = 841.89;
 
           const printableWidth = pageW;
           const printableHeight = pageH;
@@ -391,7 +430,7 @@ export function MobileScannerFlow() {
             setIsProcessing(true, `Running text recognition on page ${i + 1}...`);
             try {
               const ocrResult = await Tesseract.recognize(pageObj.croppedUrl, "eng");
-              const ocrWords = (ocrResult.data as any).words;
+              const ocrWords = ((ocrResult.data as unknown as { words?: OcrWord[] }).words ?? []);
 
               const scaleX = drawWidth / img.width;
               const scaleY = drawHeight / img.height;
@@ -474,14 +513,39 @@ export function MobileScannerFlow() {
     setMobileStep("camera");
   };
 
+  const removePageAndKeepFlow = (pageId: string) => {
+    const removedIndex = pages.findIndex((page) => page.id === pageId);
+    const remainingPages = pages.filter((page) => page.id !== pageId);
+
+    removePage(pageId);
+
+    if (remainingPages.length === 0) {
+      setPreviewPageIndex(0);
+      setMobileStep("upload");
+      return;
+    }
+
+    const nextPage = remainingPages[Math.min(Math.max(removedIndex, 0), remainingPages.length - 1)];
+    setCurrentPage(nextPage.id);
+    setPreviewPageIndex((index) => Math.min(index, remainingPages.length - 1));
+  };
+
+  const goToDownload = () => {
+    if (activePageIndex >= 0) {
+      setPreviewPageIndex(activePageIndex);
+    }
+    setMobileStep("download");
+  };
+
   return (
-    <div className="w-full flex flex-col h-[calc(100vh-80px)] md:h-full bg-zinc-950 text-zinc-50 relative overflow-hidden select-none">
+    <div className="w-full flex flex-col h-full min-h-0 bg-zinc-950 text-zinc-50 relative overflow-hidden select-none">
       
       {/* 1. UPLOAD DASHBOARD STEP */}
       {mobileStep === "upload" && (
-        <div className="flex-1 flex flex-col items-center justify-center p-6 text-center animate-fade-in max-w-sm mx-auto space-y-8">
-          <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center shadow-lg border border-primary/20 animate-pulse">
-            <Camera className="w-10 h-10 text-primary" />
+        <div className="flex-1 min-h-0 w-full overflow-y-auto px-5 py-6 text-center animate-fade-in">
+          <div className="min-h-full max-w-sm mx-auto flex flex-col items-center justify-center gap-6">
+          <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center shadow-lg border border-primary/20 animate-pulse">
+            <Camera className="w-9 h-9 text-primary" />
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl font-bold tracking-tight text-white">Mobile Scanner</h1>
@@ -520,12 +584,13 @@ export function MobileScannerFlow() {
             <Lock className="w-3.5 h-3.5" />
             <span>Secure offline client-side processing</span>
           </div>
+          </div>
         </div>
       )}
 
       {/* 2. CAMERA CAPTURE STEP */}
       {mobileStep === "camera" && (
-        <div className="fixed inset-0 z-50 bg-black flex flex-col justify-between overflow-hidden">
+        <div className="fixed inset-0 z-[60] h-[100svh] bg-black flex flex-col justify-between overflow-hidden">
           {/* Flash animation */}
           {isFlashActive && (
             <div className="absolute inset-0 bg-white z-40 transition-opacity duration-150 animate-fade-out" />
@@ -592,7 +657,7 @@ export function MobileScannerFlow() {
             <button
               onClick={capturePhoto}
               disabled={isCapturing || !!cameraError}
-              className="w-18 h-18 rounded-full border-4 border-white/40 flex items-center justify-center bg-white/10 hover:bg-white/20 active:scale-90 transition-all shadow-lg cursor-pointer"
+              className="w-[72px] h-[72px] rounded-full border-4 border-white/40 flex items-center justify-center bg-white/10 hover:bg-white/20 active:scale-90 transition-all shadow-lg cursor-pointer"
             >
               <div className="w-14 h-14 rounded-full bg-white flex items-center justify-center">
                 {isCapturing && <RefreshCw className="w-6 h-6 text-black animate-spin" />}
@@ -622,29 +687,29 @@ export function MobileScannerFlow() {
                   const idx = pages.findIndex((p) => p.id === activePage.id);
                   if (idx > 0) setCurrentPage(pages[idx - 1].id);
                 }}
-                disabled={pages.findIndex((p) => p.id === activePage.id) === 0}
-                className="p-1 rounded-full hover:bg-zinc-850 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                disabled={activePageIndex === 0}
+                className="p-1 rounded-full hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
                 aria-label="Previous Page"
               >
                 <ChevronLeft className="w-4 h-4 text-white" />
               </button>
               <span className="text-xs font-bold tracking-wide min-w-[70px] text-center select-none text-zinc-200">
-                Page {pages.findIndex((p) => p.id === activePage.id) + 1} of {pages.length}
+                Page {activePageIndex + 1} of {pages.length}
               </span>
               <button
                 onClick={() => {
                   const idx = pages.findIndex((p) => p.id === activePage.id);
                   if (idx < pages.length - 1) setCurrentPage(pages[idx + 1].id);
                 }}
-                disabled={pages.findIndex((p) => p.id === activePage.id) === pages.length - 1}
-                className="p-1 rounded-full hover:bg-zinc-850 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+                disabled={activePageIndex === pages.length - 1}
+                className="p-1 rounded-full hover:bg-zinc-800 disabled:opacity-30 disabled:pointer-events-none transition-colors"
                 aria-label="Next Page"
               >
                 <ChevronRight className="w-4 h-4 text-white" />
               </button>
             </div>
             <button
-              onClick={() => setMobileStep("download")}
+              onClick={goToDownload}
               className="h-9 px-4 bg-primary text-white text-xs font-bold rounded-full shadow flex items-center gap-1 active:scale-95 transition-all cursor-pointer"
             >
               Next
@@ -681,19 +746,13 @@ export function MobileScannerFlow() {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        removePage(p.id);
-                        const remaining = useScannerStore.getState().pages.filter((page) => page.id !== p.id);
-                        if (remaining.length === 0) {
-                          setMobileStep("upload");
-                        } else {
-                          // Select another page
-                          setCurrentPage(remaining[0].id);
-                        }
+                        removePageAndKeepFlow(p.id);
                       }}
-                      className="absolute top-0.5 right-0.5 p-0.5 bg-red-500/80 hover:bg-red-600 rounded-full text-white opacity-0 group-hover/thumb:opacity-100 transition-opacity duration-200"
+                      className="absolute top-1 right-1 w-6 h-6 bg-red-500/90 hover:bg-red-600 rounded-full text-white opacity-100 flex items-center justify-center shadow-lg transition-colors duration-200"
+                      aria-label={`Delete page ${idx + 1}`}
                       title="Delete page"
                     >
-                      <Trash2 className="w-2.5 h-2.5" />
+                      <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
                 );
@@ -880,7 +939,7 @@ export function MobileScannerFlow() {
             </button>
             <div>
               <h2 className="text-lg font-bold tracking-tight text-white">Save & Download</h2>
-              <p className="text-zinc-500 text-[10px] tracking-wide font-medium">Step 3 of 3 • Export Options</p>
+              <p className="text-zinc-500 text-[10px] tracking-wide font-medium">Step 3 of 3 - Export Options</p>
             </div>
           </div>
 
@@ -889,8 +948,8 @@ export function MobileScannerFlow() {
             <div className="space-y-2 w-full">
               <div className="relative aspect-[3/4] max-h-[220px] bg-zinc-900/60 rounded-2xl border border-zinc-800 overflow-hidden flex items-center justify-center p-3 mx-auto">
                 <img
-                  src={pages[previewPageIndex]?.croppedUrl}
-                  alt={`Preview page ${previewPageIndex + 1}`}
+                  src={pages[safePreviewPageIndex]?.croppedUrl}
+                  alt={`Preview page ${safePreviewPageIndex + 1}`}
                   className="max-h-full object-contain rounded border border-zinc-700 shadow-md"
                 />
 
@@ -898,14 +957,14 @@ export function MobileScannerFlow() {
                   <>
                     <button
                       onClick={() => setPreviewPageIndex((p) => Math.max(0, p - 1))}
-                      disabled={previewPageIndex === 0}
+                      disabled={safePreviewPageIndex === 0}
                       className="absolute left-2 top-1/2 -translate-y-1/2 p-1.5 bg-black/60 rounded-full text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                       onClick={() => setPreviewPageIndex((p) => Math.min(pages.length - 1, p + 1))}
-                      disabled={previewPageIndex === pages.length - 1}
+                      disabled={safePreviewPageIndex === pages.length - 1}
                       className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 bg-black/60 rounded-full text-white disabled:opacity-30 cursor-pointer"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -916,12 +975,9 @@ export function MobileScannerFlow() {
                 {/* Page deletion */}
                 <button
                   onClick={() => {
-                    const id = pages[previewPageIndex]?.id;
-                    removePage(id);
-                    setPreviewPageIndex(0);
-                    const remaining = useScannerStore.getState().pages;
-                    if (remaining.length === 0) {
-                      setMobileStep("upload");
+                    const id = pages[safePreviewPageIndex]?.id;
+                    if (id) {
+                      removePageAndKeepFlow(id);
                     }
                   }}
                   className="absolute top-2 right-2 p-2 bg-destructive/10 hover:bg-destructive/20 border border-destructive/20 rounded-full text-destructive shadow cursor-pointer"
@@ -932,7 +988,7 @@ export function MobileScannerFlow() {
               </div>
 
               <div className="text-center text-[10px] font-bold text-zinc-400">
-                Page {previewPageIndex + 1} of {pages.length}
+                Page {safePreviewPageIndex + 1} of {pages.length}
               </div>
             </div>
           )}
@@ -950,12 +1006,12 @@ export function MobileScannerFlow() {
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
                 <label className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Format</label>
                 <select
                   value={exportFormat}
-                  onChange={(e) => setExportFormat(e.target.value as any)}
+                  onChange={(e) => setExportFormat(e.target.value as MobileExportFormat)}
                   className="w-full h-11 bg-zinc-950 border border-zinc-800 rounded-xl px-3 text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-primary"
                 >
                   <option value="pdf-high">PDF (High Quality)</option>
@@ -984,9 +1040,9 @@ export function MobileScannerFlow() {
           <div className="space-y-3 pt-2">
             <button
               onClick={handleDownload}
-              className="w-full h-13 bg-primary hover:bg-primary/95 text-white font-bold rounded-2xl flex items-center justify-center gap-2.5 transition-transform active:scale-98 shadow-lg shadow-primary/5 text-sm cursor-pointer"
+              className="w-full h-12 bg-primary hover:bg-primary/95 text-white font-bold rounded-2xl flex items-center justify-center gap-2.5 transition-transform active:scale-95 shadow-lg shadow-primary/5 text-sm cursor-pointer"
             >
-              <Download className="w-4.5 h-4.5" />
+              <Download className="w-4 h-4" />
               Download Document
             </button>
 
