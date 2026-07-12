@@ -125,22 +125,46 @@ def process_pdf(job_id, input_path, output_path, jobs_dir):
             pil_img.save(tmp_img_path, "JPEG", quality=85)
             temp_files.append(tmp_img_path)
             
-            # Append opened PIL image to compile PDF (must load from path to save memory)
+            # Append path to compile PDF (must load sequentially to save memory)
             enhanced_images.append(tmp_img_path)
             
-        # Rebuilding PDF
+            # Clean up memory references for the current page
+            del page
+            del pix
+            del nparr
+            del img
+            del enhanced_img
+            del rgb_img
+            del pil_img
+            import gc
+            gc.collect()
+            
+        # Rebuilding PDF using PyMuPDF (extremely memory efficient)
         status["progress"] = 92
         write_status(jobs_dir, job_id, status)
         
-        # Load temp images back as PIL image objects to save as PDF
-        pil_objs = [Image.open(p) for p in enhanced_images]
-        
-        if len(pil_objs) > 0:
-            pil_objs[0].save(output_path, save_all=True, append_images=pil_objs[1:])
+        out_doc = fitz.open()
+        for p_img_path in enhanced_images:
+            # Get image dimensions without loading all pixel data into RAM
+            with Image.open(p_img_path) as pil_img:
+                img_width, img_height = pil_img.size
+                
+            # Convert dimensions from pixels to PDF points (1 pt = 1/72 inch) at 300 DPI
+            width_pts = int(img_width * 72 / 300)
+            height_pts = int(img_height * 72 / 300)
             
-        # Close open image file handles
-        for obj in pil_objs:
-            obj.close()
+            # Create page and insert image
+            page = out_doc.new_page(width=width_pts, height=height_pts)
+            rect = fitz.Rect(0, 0, width_pts, height_pts)
+            page.insert_image(rect, filename=p_img_path)
+            
+        # Save output PDF with garbage collection and compression options
+        out_doc.save(output_path, garbage=3, deflate=True)
+        out_doc.close()
+        
+        # Free memory
+        import gc
+        gc.collect()
             
         status["progress"] = 100
         status["status"] = "completed"
