@@ -5,8 +5,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   // All 29 PDF tools
   const tools = [
-    "add-images", "add-text", "annotate", "chat", "compress", "edit", 
-    "excel-to-pdf", "extract-pages", "images-to-pdf", "merge", "ocr", 
+    "add-images", "add-text", "annotate", "chat", "compress", "document-scanner", "edit", 
+    "enhance", "excel-to-pdf", "extract-pages", "images-to-pdf", "merge", "ocr", 
     "organize", "page-numbers", "pdf-to-jpg",
     "pdf-to-word", "ppt-to-pdf", "protect", "remove-pages", "repair", 
     "rotate", "sign", "split", "summarize", "translate", "unlock", 

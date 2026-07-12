@@ -35,15 +35,18 @@ export default function Home() {
           {/* Subtle Background Glows */}
           <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[120px] -z-10 pointer-events-none" />
 
-          <motion.div 
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-border bg-secondary text-primary text-xs font-semibold uppercase tracking-wider mb-8"
-          >
-            <Sparkles className="h-3.5 w-3.5" />
-            <span>Meet the future of PDF editing</span>
-          </motion.div>
+          <Link href="/tools/enhance">
+            <motion.div 
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5 }}
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-8 cursor-pointer transition-all active:scale-95 duration-150 shadow-sm"
+            >
+              <Sparkles className="h-3.5 w-3.5 animate-pulse" />
+              <span>New: AI-powered scan & PDF enhancer is live</span>
+              <ArrowRight className="h-3 w-3" />
+            </motion.div>
+          </Link>
           
           <motion.h1 
             initial={{ opacity: 0, y: 20 }}
@@ -136,7 +139,7 @@ export default function Home() {
                 Scan & Enhance Documents
               </h3>
               <p className="text-muted-foreground text-sm max-w-lg mb-8 leading-relaxed">
-                Scan invoices, receipts, or paper documents with your camera, auto-detect edges, enhance legibility, and export to high-quality PDF.
+                Scan invoices, receipts, or paper documents with your camera, auto-detect edges, and instantly clean them up using our new AI-powered document enhancer.
               </p>
               <AppButton variant="secondary" className="group-hover:border-primary group-hover:text-primary group-hover:bg-primary/5 transition-all duration-300 px-8 py-5 rounded-xl font-semibold">
                 Start Scanning
@@ -169,11 +172,11 @@ export default function Home() {
                 color="blue"
               />
               <ToolCard 
-                title="Chat with PDF" 
-                description="Ask questions, extract data, and summarize documents instantly."
-                icon={<MessageSquare className="h-6 w-6" />}
-                href="/tools"
-                color="purple"
+                title="AI PDF Enhancer" 
+                description="Instantly clean up scanned pages, remove shadows, and sharpen blurred text."
+                icon={<Sparkles className="h-6 w-6" />}
+                href="/tools/enhance"
+                color="red"
                 isAi
               />
               <ToolCard 
