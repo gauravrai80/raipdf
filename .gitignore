@@ -41,3 +41,13 @@ yarn-error.log*
 next-env.d.ts
 
 /src/generated/prisma
+
+# Python virtual environment
+/venv
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Python backend temp test runs
+/backend/test_runs/

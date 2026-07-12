@@ -71,6 +71,7 @@ const ALL_TOOLS: ToolItem[] = [
   { title: "Unlock PDF", description: "Decrypt and remove password security from protected PDFs.", icon: <LockOpen className="h-6 w-6" />, href: "/tools/unlock", color: "purple", category: "security" },
 
   // AI Features
+  { title: "AI PDF Enhancer", description: "Automatically enhance blurry, faded, scanned, old, or low-resolution PDFs in one click.", icon: <Sparkles className="h-6 w-6" />, href: "/tools/enhance", color: "purple", category: "ai", isPopular: true },
   { title: "OCR Scanner", description: "Extract selectable text from scanned PDF layouts using AI OCR.", icon: <Scan className="h-6 w-6" />, href: "/tools/ocr", color: "blue", category: "ai" },
   { title: "Summarize PDF", description: "Generate concise, structured AI summaries of long documents.", icon: <Sparkles className="h-6 w-6" />, href: "/tools/summarize", color: "purple", category: "ai", isComingSoon: true },
   { title: "Chat with PDF", description: "Ask questions, extract data points, and chat with your document.", icon: <MessageSquare className="h-6 w-6" />, href: "/tools/chat", color: "green", category: "ai", isComingSoon: true },

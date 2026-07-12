@@ -1,0 +1,49 @@
+import { NextRequest, NextResponse } from "next/server";
+import fs from "fs/promises";
+import path from "path";
+import os from "os";
+
+export async function GET(
+  req: NextRequest,
+  props: { params: Promise<{ jobId: string }> }
+) {
+  try {
+    const { jobId } = await props.params;
+    const jobsDir = path.join(os.tmpdir(), "pdf_enhance_jobs");
+    const statusPath = path.join(jobsDir, `${jobId}.json`);
+    const outputPath = path.join(jobsDir, `${jobId}_output.pdf`);
+
+    // Check if status file exists
+    let fileName = "enhanced.pdf";
+    try {
+      const statusData = await fs.readFile(statusPath, "utf-8");
+      const statusObj = JSON.parse(statusData);
+      if (statusObj.fileName) {
+        const origName = statusObj.fileName.replace(/\.pdf$/i, "");
+        fileName = `${origName}_enhanced.pdf`;
+      }
+    } catch {
+      // Fallback if status file doesn't exist
+    }
+
+    // Try to read output file
+    try {
+      const fileBuffer = await fs.readFile(outputPath);
+      return new NextResponse(new Uint8Array(fileBuffer), {
+        status: 200,
+        headers: {
+          "Content-Type": "application/pdf",
+          "Content-Disposition": `attachment; filename="${encodeURIComponent(fileName)}"`,
+        },
+      });
+    } catch {
+      return NextResponse.json({ error: "Enhanced file not ready or not found." }, { status: 404 });
+    }
+  } catch (error) {
+    console.error("Enhance Download API Error:", error);
+    return NextResponse.json(
+      { error: "An unexpected error occurred while downloading the enhanced PDF." },
+      { status: 500 }
+    );
+  }
+}
