@@ -17,6 +17,7 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
   const { pages, currentPageId, zoom } = useScannerStore();
   const updatePageCorners = useScannerStore((state) => state.updatePageCorners);
   const updatePageCroppedUrl = useScannerStore((state) => state.updatePageCroppedUrl);
+  const updatePage = useScannerStore((state) => state.updatePage);
 
   const page = pages.find((p) => p.id === currentPageId);
 
@@ -138,7 +139,97 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
         setWarpedCanvasCache(warped);
 
         // 3. Apply enhancements and filters
-        const enhanced = applyImageEnhancements(warped, page.filter, page.adjustments);
+        let sourceForEnhancement = warped;
+
+        if (page.filter === "auto") {
+          if (page.aiEnhancedUrl) {
+            try {
+              const aiImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.src = page.aiEnhancedUrl!;
+                img.onload = () => resolve(img);
+                img.onerror = (e) => reject(e);
+              });
+
+              const aiCanvas = document.createElement("canvas");
+              aiCanvas.width = aiImg.width;
+              aiCanvas.height = aiImg.height;
+              const aiCtx = aiCanvas.getContext("2d");
+              aiCtx?.drawImage(aiImg, 0, 0);
+              sourceForEnhancement = aiCanvas;
+            } catch (err) {
+              console.error("Failed to load cached AI image:", err);
+            }
+          } else if (!page.isAiProcessing && !isEditingCrop) {
+            // Trigger AI enhancement call if not currently editing crop
+            updatePage(page.id, { isAiProcessing: true });
+            
+            // Downscale image to a maximum of 1600px for 10x faster AI processing and upload speed
+            const maxDim = 1600;
+            let targetCanvas = warped;
+            if (warped.width > maxDim || warped.height > maxDim) {
+              const scale = maxDim / Math.max(warped.width, warped.height);
+              const downscaledCanvas = document.createElement("canvas");
+              downscaledCanvas.width = Math.round(warped.width * scale);
+              downscaledCanvas.height = Math.round(warped.height * scale);
+              const downscaledCtx = downscaledCanvas.getContext("2d");
+              downscaledCtx?.drawImage(warped, 0, 0, downscaledCanvas.width, downscaledCanvas.height);
+              targetCanvas = downscaledCanvas;
+            }
+            
+            targetCanvas.toBlob(async (blob) => {
+              if (!blob) {
+                updatePage(page.id, { isAiProcessing: false });
+                return;
+              }
+              
+              try {
+                const formData = new FormData();
+                formData.append("file", blob, "page.jpg");
+                
+                const configRes = await fetch("/api/enhance/config");
+                const configData = await configRes.json();
+                const backendUrl = configData.backendUrl ? configData.backendUrl.replace(/\/$/, "") : "";
+                
+                const uploadUrl = backendUrl ? `${backendUrl}/api/enhance/image` : "/api/enhance/image";
+                const response = await fetch(uploadUrl, {
+                  method: "POST",
+                  body: formData,
+                });
+                
+                if (!response.ok) {
+                  throw new Error("Enhancement failed");
+                }
+                
+                const enhancedBlob = await response.blob();
+                const enhancedUrl = URL.createObjectURL(enhancedBlob);
+                
+                if (isSubscribed) {
+                  updatePage(page.id, {
+                    aiEnhancedUrl: enhancedUrl,
+                    isAiProcessing: false,
+                  });
+                }
+              } catch (err: any) {
+                console.error("AI enhancement failed:", err);
+                toast.error("AI enhancement failed. Using local contrast adjustments.");
+                if (isSubscribed) {
+                  updatePage(page.id, {
+                    isAiProcessing: false,
+                    filter: "original",
+                  });
+                }
+              }
+            }, "image/jpeg", 0.95);
+          }
+        }
+
+        const enhanced = applyImageEnhancements(
+          sourceForEnhancement,
+          page.filter === "auto" ? "original" : page.filter,
+          page.adjustments
+        );
 
         // 4. Render to screen canvas
         const screenCanvas = previewCanvasRef.current;
@@ -177,6 +268,8 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
     page?.filter,
     page?.adjustments,
     page?.rotation,
+    page?.aiEnhancedUrl,
+    page?.isAiProcessing,
     isEditingCrop,
     currentPageId,
   ]);
@@ -188,12 +281,43 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
     const screenCanvas = previewCanvasRef.current;
     if (!screenCanvas) return;
 
-    const enhanced = applyImageEnhancements(warpedCanvasCache, page.filter, page.adjustments);
-    screenCanvas.width = enhanced.width;
-    screenCanvas.height = enhanced.height;
-    const screenCtx = screenCanvas.getContext("2d");
-    screenCtx?.drawImage(enhanced, 0, 0);
-  }, [page?.filter, page?.adjustments, warpedCanvasCache, isEditingCrop]);
+    const render = async () => {
+      let sourceForEnhancement = warpedCanvasCache;
+
+      if (page.filter === "auto" && page.aiEnhancedUrl) {
+        try {
+          const aiImg = await new Promise<HTMLImageElement>((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            img.src = page.aiEnhancedUrl!;
+            img.onload = () => resolve(img);
+            img.onerror = (e) => reject(e);
+          });
+
+          const aiCanvas = document.createElement("canvas");
+          aiCanvas.width = aiImg.width;
+          aiCanvas.height = aiImg.height;
+          const aiCtx = aiCanvas.getContext("2d");
+          aiCtx?.drawImage(aiImg, 0, 0);
+          sourceForEnhancement = aiCanvas;
+        } catch (err) {
+          console.error("Failed to load cached AI image in smooth render:", err);
+        }
+      }
+
+      const enhanced = applyImageEnhancements(
+        sourceForEnhancement,
+        page.filter === "auto" ? "original" : page.filter,
+        page.adjustments
+      );
+      screenCanvas.width = enhanced.width;
+      screenCanvas.height = enhanced.height;
+      const screenCtx = screenCanvas.getContext("2d");
+      screenCtx?.drawImage(enhanced, 0, 0);
+    };
+
+    render();
+  }, [page?.filter, page?.adjustments, page?.aiEnhancedUrl, warpedCanvasCache, isEditingCrop]);
 
   // Mouse/Touch Drag Handlers
   const handlePointerDown = (handle: keyof CropCorners, e: React.PointerEvent) => {
@@ -355,6 +479,18 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
           {isProcessing && (
             <div className="absolute inset-0 bg-background/50 dark:bg-black/50 z-20 flex items-center justify-center rounded-xl backdrop-blur-xs">
               <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          )}
+
+          {page?.isAiProcessing && (
+            <div className="absolute inset-0 bg-black/75 z-20 flex flex-col items-center justify-center rounded-xl backdrop-blur-xs animate-fade-in text-center p-4">
+              <Wand2 className="w-12 h-12 text-primary animate-bounce mb-3" />
+              <span className="text-sm font-bold text-white tracking-wider mb-1">
+                AI Enhancing Document...
+              </span>
+              <span className="text-[10px] text-zinc-400">
+                Cleaning background and sharpening text details
+              </span>
             </div>
           )}
 
