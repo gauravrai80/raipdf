@@ -89,5 +89,8 @@ async def download_pdf(job_id: str):
 
 if __name__ == "__main__":
     import uvicorn
-    # Start server on port 8000
-    uvicorn.run("main:app", host="0.0.0.0", port=8000, reload=True)
+    # Start server on dynamic port (Render compatibility)
+    port = int(os.environ.get("PORT", 8000))
+    # Disable reload in production for memory/performance optimization
+    reload = os.environ.get("ENV") == "dev"
+    uvicorn.run("main:app", host="0.0.0.0", port=port, reload=reload)
