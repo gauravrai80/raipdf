@@ -205,21 +205,17 @@ export function DocumentCanvas({ isEditingCrop, setIsEditingCrop }: DocumentCanv
                 const enhancedBlob = await response.blob();
                 const enhancedUrl = URL.createObjectURL(enhancedBlob);
                 
-                if (isSubscribed) {
-                  updatePage(page.id, {
-                    aiEnhancedUrl: enhancedUrl,
-                    isAiProcessing: false,
-                  });
-                }
+                updatePage(page.id, {
+                  aiEnhancedUrl: enhancedUrl,
+                  isAiProcessing: false,
+                });
               } catch (err: any) {
                 console.error("AI enhancement failed:", err);
                 toast.error("AI enhancement failed. Using local contrast adjustments.");
-                if (isSubscribed) {
-                  updatePage(page.id, {
-                    isAiProcessing: false,
-                    filter: "original",
-                  });
-                }
+                updatePage(page.id, {
+                  isAiProcessing: false,
+                  filter: "original",
+                });
               }
             }, "image/jpeg", 0.95);
           }
