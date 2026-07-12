@@ -1,7 +1,12 @@
 import os
+import sys
 import shutil
 import uuid
 import json
+
+# Add parent directory to Python path to resolve 'backend' imports in production
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
 from fastapi import FastAPI, UploadFile, File, BackgroundTasks, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
