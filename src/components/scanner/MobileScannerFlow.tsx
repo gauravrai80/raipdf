@@ -145,6 +145,7 @@ export function MobileScannerFlow() {
     { id: "cleanpaper", label: "Clean Paper", icon: <Eraser className="w-4 h-4" /> },
   ];
 
+
   const attachStream = useCallback((mediaStream: MediaStream) => {
     streamRef.current = mediaStream;
     if (videoRef.current) {
