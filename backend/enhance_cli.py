@@ -92,8 +92,8 @@ def process_pdf(job_id, input_path, output_path, jobs_dir):
             # Load page
             page = doc.load_page(idx)
             
-            # Render page to high-res image (using 300 DPI for sharp text scanning)
-            pix = page.get_pixmap(dpi=300)
+            # Render page to high-res image (using 200 DPI for sharp text scanning and memory optimization)
+            pix = page.get_pixmap(dpi=200)
             img_data = pix.tobytes("png")
             nparr = np.frombuffer(img_data, np.uint8)
             img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
@@ -139,6 +139,9 @@ def process_pdf(job_id, input_path, output_path, jobs_dir):
             import gc
             gc.collect()
             
+        # Close the input document to free up PyMuPDF cache memory immediately
+        doc.close()
+        
         # Rebuilding PDF using PyMuPDF (extremely memory efficient)
         status["progress"] = 92
         write_status(jobs_dir, job_id, status)
@@ -149,9 +152,9 @@ def process_pdf(job_id, input_path, output_path, jobs_dir):
             with Image.open(p_img_path) as pil_img:
                 img_width, img_height = pil_img.size
                 
-            # Convert dimensions from pixels to PDF points (1 pt = 1/72 inch) at 300 DPI
-            width_pts = int(img_width * 72 / 300)
-            height_pts = int(img_height * 72 / 300)
+            # Convert dimensions from pixels to PDF points (1 pt = 1/72 inch) at 200 DPI
+            width_pts = int(img_width * 72 / 200)
+            height_pts = int(img_height * 72 / 200)
             
             # Create page and insert image
             page = out_doc.new_page(width=width_pts, height=height_pts)
