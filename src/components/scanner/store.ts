@@ -39,6 +39,8 @@ export interface ScannerPage {
   isOcrError: boolean;
   width: number;
   height: number;
+  aiEnhancedUrl?: string | null;
+  isAiProcessing?: boolean;
 }
 
 export interface ExportOptions {
@@ -74,6 +76,7 @@ interface ScannerState {
   setExportFormat: (format: "pdf-high" | "pdf-compressed" | "jpg" | "png") => void;
   setIsProcessing: (processing: boolean, message?: string) => void;
   updatePageOcr: (id: string, updates: Partial<Pick<ScannerPage, "ocrText" | "ocrProgress" | "isOcrRunning" | "isOcrError">>) => void;
+  updatePage: (id: string, updates: Partial<ScannerPage>) => void;
   toggleSettingsOpen: () => void;
   resetWorkspace: () => void;
 }
@@ -204,7 +207,7 @@ export const useScannerStore = create<ScannerState>((set) => ({
     set((state) => ({
       pages: state.pages.map((p) =>
         p.id === id
-          ? { ...p, cropCorners: { ...p.cropCorners, ...corners } }
+          ? { ...p, cropCorners: { ...p.cropCorners, ...corners }, aiEnhancedUrl: null, isAiProcessing: false }
           : p
       ),
     }));
@@ -238,7 +241,7 @@ export const useScannerStore = create<ScannerState>((set) => ({
         } else {
           rotation = (rotation - 90 + 360) % 360;
         }
-        return { ...p, rotation };
+        return { ...p, rotation, aiEnhancedUrl: null, isAiProcessing: false };
       }),
     }));
   },
@@ -272,6 +275,14 @@ export const useScannerStore = create<ScannerState>((set) => ({
     set({ isProcessing: processing, processingMessage: message }),
 
   updatePageOcr: (id, updates) => {
+    set((state) => ({
+      pages: state.pages.map((p) =>
+        p.id === id ? { ...p, ...updates } : p
+      ),
+    }));
+  },
+
+  updatePage: (id, updates) => {
     set((state) => ({
       pages: state.pages.map((p) =>
         p.id === id ? { ...p, ...updates } : p
