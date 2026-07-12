@@ -136,6 +136,9 @@ export function MobileScannerFlow() {
   const filterOptions = [
     { id: "original", label: "Original", icon: <ImageIcon className="w-4 h-4" /> },
     { id: "auto", label: "Auto Enhance", icon: <Sparkles className="w-4 h-4" /> },
+  ];
+
+  const standardFilterOptions = [
     { id: "document", label: "Document", icon: <FileText className="w-4 h-4" /> },
     { id: "bw", label: "B&W", icon: <Contrast className="w-4 h-4" /> },
     { id: "grayscale", label: "Grayscale", icon: <SlidersHorizontal className="w-4 h-4" /> },
@@ -845,22 +848,49 @@ export function MobileScannerFlow() {
 
             {/* FILTER TOOLS */}
             {activeTab === "filter" && (
-              <div className="flex gap-2 overflow-x-auto pb-1 max-w-full custom-scrollbar mask-horizontal-scroll select-none">
-                {filterOptions.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => updatePageFilter(activePage.id, f.id)}
-                    className={cn(
-                      "flex flex-col items-center justify-center min-w-[76px] p-2.5 rounded-xl border text-[10px] font-bold gap-1 shrink-0 cursor-pointer",
-                      activePage.filter === f.id
-                        ? "border-primary bg-primary/10 text-primary"
-                        : "border-zinc-800 bg-zinc-950 text-zinc-400"
-                    )}
-                  >
-                    {f.icon}
-                    <span>{f.label}</span>
-                  </button>
-                ))}
+              <div className="space-y-3.5 w-full select-none">
+                {/* Main AI Presets */}
+                <div className="grid grid-cols-2 gap-2">
+                  {filterOptions.map((f) => (
+                    <button
+                      key={f.id}
+                      onClick={() => updatePageFilter(activePage.id, f.id)}
+                      className={cn(
+                        "flex flex-col items-center justify-center p-3 rounded-xl border text-[11px] font-bold gap-1.5 cursor-pointer active:scale-95 transition-all w-full",
+                        activePage.filter === f.id
+                          ? "border-primary bg-primary/10 text-primary"
+                          : "border-zinc-800 bg-zinc-950 text-zinc-400"
+                      )}
+                    >
+                      {f.icon}
+                      <span>{f.label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                {/* Standard Filters Scroll */}
+                <div className="space-y-1.5 pt-2 border-t border-zinc-800/60">
+                  <div className="text-[9px] font-bold uppercase tracking-wider text-zinc-500">
+                    Standard Filters
+                  </div>
+                  <div className="flex gap-2 overflow-x-auto pb-1 max-w-full custom-scrollbar mask-horizontal-scroll">
+                    {standardFilterOptions.map((f) => (
+                      <button
+                        key={f.id}
+                        onClick={() => updatePageFilter(activePage.id, f.id)}
+                        className={cn(
+                          "flex items-center gap-1.5 px-3.5 py-2 rounded-lg border text-[10px] font-bold shrink-0 cursor-pointer active:scale-95 transition-all",
+                          activePage.filter === f.id
+                            ? "border-primary bg-primary/10 text-primary"
+                            : "border-zinc-800 bg-zinc-950 text-zinc-400"
+                        )}
+                      >
+                        {f.icon}
+                        <span>{f.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
               </div>
             )}
 
