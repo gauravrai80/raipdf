@@ -243,14 +243,7 @@ export function CameraCapture({ isOpen, onClose }: CameraCaptureProps) {
               className="h-full w-full object-cover scale-x-[-1] md:scale-x-1" // Mirror front camera, but environment facing mode is handled nicely by video
             />
 
-            {/* Document Guide Overlay */}
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-6">
-              <div className="w-[85%] h-[85%] border-2 border-dashed border-white/55 rounded-lg flex items-center justify-center">
-                <span className="text-xs text-white/55 font-sans bg-black/40 px-3 py-1.5 rounded-full">
-                  Align Document inside frame
-                </span>
-              </div>
-            </div>
+
 
             {/* Capture Controls */}
             <div className="absolute bottom-4 left-0 right-0 flex items-center justify-between px-6 z-30">

@@ -640,14 +640,7 @@ export function MobileScannerFlow() {
                   className={cn("w-full h-full object-cover", isFrontCamera && "scale-x-[-1]")}
                 />
                 
-                {/* Guide outline overlay */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none p-8">
-                  <div className="w-[85%] aspect-[1/1.4] border-2 border-dashed border-white/50 rounded-2xl flex items-center justify-center relative shadow-[0_0_0_9999px_rgba(0,0,0,0.55)]">
-                    <span className="text-[10px] text-white/70 tracking-widest font-bold uppercase bg-black/50 px-3 py-1 rounded-full border border-white/10">
-                      Align document borders
-                    </span>
-                  </div>
-                </div>
+
               </>
             )}
           </div>

@@ -9,6 +9,30 @@ export async function GET(
 ) {
   try {
     const { jobId } = await props.params;
+
+    // Proxy to external FastAPI backend if ENHANCER_BACKEND_URL is set (Production/Deployment)
+    const backendUrl = process.env.ENHANCER_BACKEND_URL;
+    if (backendUrl) {
+      try {
+        const proxyRes = await fetch(`${backendUrl.replace(/\/$/, "")}/api/enhance/${jobId}/download`);
+        if (!proxyRes.ok) {
+          return NextResponse.json({ error: "Enhanced file not ready or not found on remote backend" }, { status: proxyRes.status });
+        }
+        const fileBuffer = await proxyRes.arrayBuffer();
+        const contentDisposition = proxyRes.headers.get("Content-Disposition") || `attachment; filename="enhanced.pdf"`;
+        return new NextResponse(new Uint8Array(fileBuffer), {
+          status: 200,
+          headers: {
+            "Content-Type": "application/pdf",
+            "Content-Disposition": contentDisposition,
+          },
+        });
+      } catch (proxyError: any) {
+        console.error("Proxy download error:", proxyError);
+        return NextResponse.json({ error: `Connection to enhancement backend failed: ${proxyError.message}` }, { status: 502 });
+      }
+    }
+
     const jobsDir = path.join(os.tmpdir(), "pdf_enhance_jobs");
     const statusPath = path.join(jobsDir, `${jobId}.json`);
     const outputPath = path.join(jobsDir, `${jobId}_output.pdf`);

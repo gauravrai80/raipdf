@@ -32,6 +32,32 @@ export async function POST(req: NextRequest) {
       }, { status: 400 });
     }
 
+    // Proxy to external FastAPI backend if ENHANCER_BACKEND_URL is set (Production/Deployment)
+    const backendUrl = process.env.ENHANCER_BACKEND_URL;
+    if (backendUrl) {
+      console.log(`Forwarding enhancement job to remote backend: ${backendUrl}`);
+      try {
+        const proxyFormData = new FormData();
+        proxyFormData.append("file", new Blob([buffer], { type: "application/pdf" }), file.name || "document.pdf");
+
+        const proxyRes = await fetch(`${backendUrl.replace(/\/$/, "")}/api/enhance`, {
+          method: "POST",
+          body: proxyFormData,
+        });
+
+        if (!proxyRes.ok) {
+          const errorText = await proxyRes.text();
+          return NextResponse.json({ error: `Remote backend server error: ${errorText}` }, { status: proxyRes.status });
+        }
+
+        const proxyData = await proxyRes.json();
+        return NextResponse.json(proxyData);
+      } catch (proxyError: any) {
+        console.error("Proxy enhancement error:", proxyError);
+        return NextResponse.json({ error: `Connection to enhancement backend failed: ${proxyError.message}` }, { status: 502 });
+      }
+    }
+
     // Define paths
     const jobsDir = path.join(os.tmpdir(), "pdf_enhance_jobs");
     await fs.mkdir(jobsDir, { recursive: true });

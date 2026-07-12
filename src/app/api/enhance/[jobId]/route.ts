@@ -9,6 +9,23 @@ export async function GET(
 ) {
   try {
     const { jobId } = await props.params;
+
+    // Proxy to external FastAPI backend if ENHANCER_BACKEND_URL is set (Production/Deployment)
+    const backendUrl = process.env.ENHANCER_BACKEND_URL;
+    if (backendUrl) {
+      try {
+        const proxyRes = await fetch(`${backendUrl.replace(/\/$/, "")}/api/enhance/${jobId}`);
+        if (!proxyRes.ok) {
+          return NextResponse.json({ error: "Job status check failed on remote backend" }, { status: proxyRes.status });
+        }
+        const proxyData = await proxyRes.json();
+        return NextResponse.json(proxyData);
+      } catch (proxyError: any) {
+        console.error("Proxy status error:", proxyError);
+        return NextResponse.json({ error: `Connection to enhancement backend failed: ${proxyError.message}` }, { status: 502 });
+      }
+    }
+
     const jobsDir = path.join(os.tmpdir(), "pdf_enhance_jobs");
     const statusPath = path.join(jobsDir, `${jobId}.json`);
 
