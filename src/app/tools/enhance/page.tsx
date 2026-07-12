@@ -28,6 +28,19 @@ export default function EnhancePdfPage() {
   const [status, setStatus] = useState<JobStatus | null>(null);
   const [previewMode, setPreviewMode] = useState<"slider" | "side-by-side">("slider");
   const [sliderPosition, setSliderPosition] = useState(50);
+  const [backendUrl, setBackendUrl] = useState<string>("");
+
+  // Fetch remote backend URL if configured on page load
+  useEffect(() => {
+    fetch("/api/enhance/config")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.backendUrl) {
+          setBackendUrl(data.backendUrl.replace(/\/$/, ""));
+        }
+      })
+      .catch((err) => console.error("Failed to load backend config:", err));
+  }, []);
 
   const handleUpload = (files: File[]) => {
     if (files.length > 0) {
@@ -45,7 +58,8 @@ export default function EnhancePdfPage() {
       const formData = new FormData();
       formData.append("file", file);
 
-      const response = await fetch("/api/enhance", {
+      const uploadUrl = backendUrl ? `${backendUrl}/api/enhance` : "/api/enhance";
+      const response = await fetch(uploadUrl, {
         method: "POST",
         body: formData,
       });
@@ -76,7 +90,8 @@ export default function EnhancePdfPage() {
 
     const checkStatus = async () => {
       try {
-        const response = await fetch(`/api/enhance/${jobId}`);
+        const statusUrl = backendUrl ? `${backendUrl}/api/enhance/${jobId}` : `/api/enhance/${jobId}`;
+        const response = await fetch(statusUrl);
         if (!response.ok) {
           throw new Error("Failed to check status");
         }
@@ -414,7 +429,12 @@ export default function EnhancePdfPage() {
                 <Button
                   size="lg"
                   className="shadow-lg shadow-purple-500/10 min-w-[200px] bg-purple-600 hover:bg-purple-700 text-white"
-                  render={<a href={`/api/enhance/${status.jobId}/download`} download />}
+                  render={
+                    <a
+                      href={backendUrl ? `${backendUrl}/api/enhance/${status.jobId}/download` : `/api/enhance/${status.jobId}/download`}
+                      download
+                    />
+                  }
                 >
                   <FileDown className="w-5 h-5 mr-2" />
                   Download Enhanced PDF
