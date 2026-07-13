@@ -10,15 +10,16 @@ import {
   ArrowRight, 
   Combine, 
   Minimize, 
-  FileText, 
   Type, 
   Sparkles,
-  Shield, 
+  CheckCircle,
+  FileCheck,
+  LockKeyhole,
+  ShieldCheck,
+  Server,
   Zap, 
-  MessageSquare,
   HelpCircle,
   Scan,
-  Fingerprint,
   Search
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -32,9 +33,6 @@ export default function Home() {
       <main className="flex-1 flex flex-col items-center w-full">
         {/* Hero Section */}
         <section className="w-full max-w-7xl mx-auto px-6 lg:px-8 pt-32 pb-24 flex flex-col items-center text-center relative overflow-hidden">
-          {/* Subtle Background Glows */}
-          <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-primary/5 dark:bg-primary/10 rounded-full blur-[120px] -z-10 pointer-events-none" />
-
           <Link href="/tools/enhance">
             <motion.div 
               initial={{ opacity: 0, y: 20 }}
@@ -63,7 +61,7 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10 leading-relaxed"
           >
-            Edit, convert, compress and understand documents faster with AI-powered PDF tools designed for professional workflows.
+            Edit, convert, compress, scan, and protect documents faster with AI-powered PDF tools built for everyday professional work.
           </motion.p>
           
           {/* Homepage Search Bar */}
@@ -87,7 +85,7 @@ export default function Home() {
               <input
                 type="text"
                 name="q"
-                placeholder="Search 30+ tools (e.g. zip, merge, compress)..."
+                placeholder="Search 30+ tools like merge, compress, zip..."
                 className="w-full pl-12 pr-28 py-3.5 rounded-2xl border border-border bg-card/60 backdrop-blur-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-semibold shadow-md transition-all duration-200"
               />
               <button
@@ -115,6 +113,41 @@ export default function Home() {
                 Explore Tools
               </AppButton>
             </Link>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.35 }}
+            className="mt-12 grid w-full max-w-4xl grid-cols-1 gap-3 text-left sm:grid-cols-3"
+          >
+            {[
+              {
+                icon: <FileCheck className="h-4 w-4" />,
+                title: "Content-checked uploads",
+                copy: "Files are validated by type, size, format, and real content.",
+              },
+              {
+                icon: <LockKeyhole className="h-4 w-4" />,
+                title: "Private processing",
+                copy: "Uploads stay in temporary isolated storage, outside the web root.",
+              },
+              {
+                icon: <ShieldCheck className="h-4 w-4" />,
+                title: "Safer API responses",
+                copy: "Users see clear messages, while full details stay in server logs.",
+              },
+            ].map((item) => (
+              <div key={item.title} className="rounded-xl border border-border bg-card/70 p-4 shadow-sm">
+                <div className="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
+                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    {item.icon}
+                  </span>
+                  {item.title}
+                </div>
+                <p className="text-xs leading-relaxed text-muted-foreground">{item.copy}</p>
+              </div>
+            ))}
           </motion.div>
 
           {/* Hero Upload/Workspace Visual Area Mock */}
@@ -191,7 +224,7 @@ export default function Home() {
             <div className="mt-12 text-center">
               <Link href="/tools">
                 <AppButton variant="ghost" className="text-primary hover:text-primary hover:bg-primary/5 font-semibold gap-1">
-                  View all 20+ tools <ArrowRight className="h-4 w-4" />
+                  View all 30+ tools <ArrowRight className="h-4 w-4" />
                 </AppButton>
               </Link>
             </div>
@@ -206,7 +239,7 @@ export default function Home() {
                 Designed for speed, built for security.
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                We process files on secure servers using end-to-end encryption. All documents are automatically deleted within 1 hour of processing to guarantee your absolute privacy.
+                RaiPDF validates requests before processing, checks uploaded file content instead of trusting extensions, and keeps internal errors out of user-facing responses.
               </p>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
@@ -215,38 +248,38 @@ export default function Home() {
                     <Zap className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Lightning Speed</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Processed in seconds using optimized engines.</p>
+                    <h4 className="font-semibold text-foreground">Fast Processing</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Optimized PDF engines keep common document actions quick.</p>
                   </div>
                 </div>
                 
                 <div className="flex gap-3">
                   <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <Shield className="h-5 w-5" />
+                    <FileCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Bank-Grade Protection</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Secure 256-bit SSL encryption on all actions.</p>
+                    <h4 className="font-semibold text-foreground">Strict File Checks</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Uploads must match allowed type, size, format, and byte signature.</p>
                   </div>
                 </div>
 
                 <div className="flex gap-3">
                   <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <Fingerprint className="h-5 w-5" />
+                    <LockKeyhole className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Strict Privacy</h4>
-                    <p className="text-sm text-muted-foreground mt-1">No file indexing. Complete removal after 60 mins.</p>
+                    <h4 className="font-semibold text-foreground">Isolated Storage</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Temporary uploads are stored outside public web folders.</p>
                   </div>
                 </div>
 
                 <div className="flex gap-3">
                   <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <Sparkles className="h-5 w-5" />
+                    <ShieldCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Premium Quality</h4>
-                    <p className="text-sm text-muted-foreground mt-1">No watermarks or compression artifacts.</p>
+                    <h4 className="font-semibold text-foreground">Safe Error Handling</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Debug details stay server-side instead of leaking to users.</p>
                   </div>
                 </div>
               </div>
@@ -256,14 +289,14 @@ export default function Home() {
               <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent rounded-3xl blur-[85px] opacity-30 -z-10" />
               <div className="glass-panel rounded-3xl p-10 border border-border bg-card flex flex-col justify-center items-center text-center aspect-[4/3] shadow-md">
                 <div className="h-20 w-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6 shadow-sm border border-primary/10">
-                  <Combine className="h-10 w-10" />
+                  <Server className="h-10 w-10" />
                 </div>
-                <h3 className="text-2xl font-bold text-foreground mb-2">Workspace Preview</h3>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Secure Processing Flow</h3>
                 <p className="text-muted-foreground max-w-sm mb-6 text-sm">
-                  Drag and drop files to rearrange sheets, merge instantly, and edit text on-the-fly.
+                  Every upload is checked before processing, handled as data, and returned through controlled API responses.
                 </p>
                 <Link href="/tools/merge">
-                  <AppButton variant="secondary" className="shadow-sm">Try Workspace</AppButton>
+                  <AppButton variant="secondary" className="shadow-sm">Explore Tools</AppButton>
                 </Link>
               </div>
             </div>
@@ -287,15 +320,15 @@ export default function Home() {
                 
                 <ul className="space-y-4 mb-8 flex-1 text-sm">
                   <li className="flex items-center gap-3 text-muted-foreground">
-                    <span className="text-green-500 font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
                     <span>Access to basic PDF tools</span>
                   </li>
                   <li className="flex items-center gap-3 text-muted-foreground">
-                    <span className="text-green-500 font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
                     <span>Process up to 3 files per day</span>
                   </li>
                   <li className="flex items-center gap-3 text-muted-foreground">
-                    <span className="text-green-500 font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
                     <span>Max file size 15MB</span>
                   </li>
                 </ul>
@@ -321,19 +354,19 @@ export default function Home() {
                 
                 <ul className="space-y-4 mb-8 flex-1 text-sm">
                   <li className="flex items-center gap-3 text-foreground font-medium">
-                    <span className="text-primary font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
                     <span>Unlimited file processing</span>
                   </li>
                   <li className="flex items-center gap-3 text-foreground font-medium">
-                    <span className="text-primary font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
                     <span>Max file size 2GB</span>
                   </li>
                   <li className="flex items-center gap-3 text-foreground font-medium">
-                    <span className="text-primary font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
                     <span>Batch processing</span>
                   </li>
                   <li className="flex items-center gap-3 text-foreground font-medium">
-                    <span className="text-primary font-bold">✓</span>
+                    <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
                     <span>Advanced AI OCR & Translation</span>
                   </li>
                 </ul>
@@ -361,7 +394,7 @@ export default function Home() {
             <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
               <h4 className="font-semibold text-foreground text-base">Is my data secure on RaiPDF?</h4>
               <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                Yes, absolutely. We use bank-grade 256-bit SSL encryption to secure your files. All documents are automatically and permanently deleted from our servers within 1 hour after processing.
+                RaiPDF validates uploads by content, stores temporary processing files outside the public web root, and avoids exposing internal error details in API responses.
               </p>
             </div>
 
