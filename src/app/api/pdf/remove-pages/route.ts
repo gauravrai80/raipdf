@@ -1,19 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { pageRangePdfInputSchema, validateFormData } from "@/lib/validation";
+import { genericTextError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
+    }
+
     const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const pagesToRemoveStr = formData.get("pages") as string;
-
-    if (!file) {
-      return new NextResponse("No file uploaded", { status: 400 });
+    const validatedInput = validateFormData(formData, pageRangePdfInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
     }
-
-    if (!pagesToRemoveStr) {
-      return new NextResponse("No pages specified to remove", { status: 400 });
-    }
+    const { file, pages: pagesToRemoveStr } = validatedInput.data;
 
     // Parse the pages string (e.g., "1, 3, 5-7")
     const pagesToRemove = new Set<number>();
@@ -31,7 +35,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const buffer = upload.buffer;
     const pdfDoc = await PDFDocument.load(buffer);
     const totalPages = pdfDoc.getPageCount();
 
@@ -61,7 +69,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Remove pages error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Failed to remove pages.", { status: 500 });
+    return genericTextError("Failed to remove pages. Please try again.", 500);
   }
 }

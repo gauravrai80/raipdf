@@ -177,7 +177,7 @@ def process_pdf(job_id, input_path, output_path, jobs_dir):
     except Exception as e:
         traceback.print_exc()
         status["status"] = "failed"
-        status["error"] = str(e)
+        status["error"] = "Enhancement failed. Please try again."
         write_status(jobs_dir, job_id, status)
     finally:
         # Clean up temporary page image files
@@ -190,14 +190,29 @@ def process_pdf(job_id, input_path, output_path, jobs_dir):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="AI PDF Enhancer background worker CLI")
-    parser.add_argument("--job-id", required=True, help="Job identifier")
-    parser.add_argument("--input", required=True, help="Input PDF file path")
-    parser.add_argument("--output", required=True, help="Output enhanced PDF file path")
-    parser.add_argument("--jobs-dir", required=True, help="Directory to store job status files")
+    parser.add_argument("--job-id", required=False, help="Job identifier (required for PDFs)")
+    parser.add_argument("--input", required=True, help="Input PDF or image file path")
+    parser.add_argument("--output", required=True, help="Output enhanced PDF or image file path")
+    parser.add_argument("--jobs-dir", required=False, help="Directory to store job status files (required for PDFs)")
+    parser.add_argument("--image", action="store_true", help="Process input as a single image instead of PDF")
     
     args = parser.parse_args()
     
-    # Ensure jobs directory exists
-    os.makedirs(args.jobs_dir, exist_ok=True)
-    
-    process_pdf(args.job_id, args.input, args.output, args.jobs_dir)
+    if args.image:
+        # Process a single image
+        img = cv2.imread(args.input)
+        if img is None:
+            print(f"Error: Could not read image {args.input}", file=sys.stderr)
+            sys.exit(1)
+            
+        enhanced = enhance_page(img)
+        cv2.imwrite(args.output, enhanced)
+        sys.exit(0)
+    else:
+        if not args.job_id or not args.jobs_dir:
+            print("Error: --job-id and --jobs-dir are required for PDF processing", file=sys.stderr)
+            sys.exit(1)
+            
+        # Ensure jobs directory exists
+        os.makedirs(args.jobs_dir, exist_ok=True)
+        process_pdf(args.job_id, args.input, args.output, args.jobs_dir)

@@ -1,21 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, rgb, degrees, StandardFonts } from "pdf-lib";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { validateFormData, watermarkInputSchema } from "@/lib/validation";
+import { genericTextError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
+    }
+
     const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const text = formData.get("text") as string;
-
-    if (!file) {
-      return new NextResponse("No file uploaded", { status: 400 });
+    const validatedInput = validateFormData(formData, watermarkInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
     }
+    const { file, text } = validatedInput.data;
 
-    if (!text || !text.trim()) {
-      return new NextResponse("No watermark text specified", { status: 400 });
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
     }
-
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const buffer = upload.buffer;
     const pdfDoc = await PDFDocument.load(buffer);
     const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
@@ -50,7 +58,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Watermark error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Failed to add watermark.", { status: 500 });
+    return genericTextError("Failed to add watermark. Please try again.", 500);
   }
 }

@@ -2,13 +2,25 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs/promises";
 import path from "path";
 import os from "os";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { invalidInputResponse, jobParamsSchema } from "@/lib/validation";
+import { genericJsonError } from "@/lib/api-errors";
 
 export async function GET(
   req: NextRequest,
   props: { params: Promise<{ jobId: string }> }
 ) {
   try {
-    const { jobId } = await props.params;
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
+    }
+
+    const parsedParams = jobParamsSchema.safeParse(await props.params);
+    if (!parsedParams.success) {
+      return invalidInputResponse(parsedParams.error);
+    }
+    const { jobId } = parsedParams.data;
 
     // Proxy to external FastAPI backend if ENHANCER_BACKEND_URL is set (Production/Deployment)
     const backendUrl = process.env.ENHANCER_BACKEND_URL;
@@ -27,9 +39,9 @@ export async function GET(
             "Content-Disposition": contentDisposition,
           },
         });
-      } catch (proxyError: any) {
+      } catch (proxyError: unknown) {
         console.error("Proxy download error:", proxyError);
-        return NextResponse.json({ error: `Connection to enhancement backend failed: ${proxyError.message}` }, { status: 502 });
+        return genericJsonError("Enhancement service is temporarily unavailable. Please try again later.", 502);
       }
     }
 
@@ -65,9 +77,6 @@ export async function GET(
     }
   } catch (error) {
     console.error("Enhance Download API Error:", error);
-    return NextResponse.json(
-      { error: "An unexpected error occurred while downloading the enhanced PDF." },
-      { status: 500 }
-    );
+    return genericJsonError("Failed to download enhanced PDF. Please try again.", 500);
   }
 }

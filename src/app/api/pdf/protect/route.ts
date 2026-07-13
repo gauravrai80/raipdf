@@ -1,47 +1,52 @@
 import { NextRequest, NextResponse } from "next/server";
-import qpdf from "node-qpdf";
-
-// Ensure qpdf uses the absolute path on this system to prevent ENOENT
-qpdf.command = process.env.QPDF_EXE || "C:\\Program Files\\qpdf 12.3.2\\bin\\qpdf.exe";
 import fs from "fs/promises";
 import path from "path";
 import os from "os";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { runQpdf } from "@/lib/qpdf";
+import { passwordPdfInputSchema, validateFormData } from "@/lib/validation";
+import { genericTextError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   let tempInputPath = "";
   let tempOutputPath = "";
 
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const password = formData.get("password") as string;
-
-    if (!file || !password) {
-      return new NextResponse("Missing file or password", { status: 400 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const formData = await req.formData();
+    const validatedInput = validateFormData(formData, passwordPdfInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
+    const { file, password } = validatedInput.data;
+
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const buffer = upload.buffer;
     
     const tmpDir = os.tmpdir();
     const uniqueId = Date.now().toString() + Math.random().toString(36).substring(7);
     tempInputPath = path.join(tmpDir, `input_prot_${uniqueId}.pdf`);
     tempOutputPath = path.join(tmpDir, `output_prot_${uniqueId}.pdf`);
 
-    await fs.writeFile(tempInputPath, buffer);
+    await fs.writeFile(tempInputPath, buffer, { mode: 0o600 });
 
-    const options = {
-      keyLength: 256,
-      password: password,
-      outputFile: tempOutputPath,
-    };
-
-    // encrypt requires the input file, options, and returns a promise if not provided a callback
-    await new Promise<void>((resolve, reject) => {
-      qpdf.encrypt(tempInputPath, options, (err: Error | null) => {
-        if (err) return reject(err);
-        resolve();
-      });
-    });
+    await runQpdf([
+      "--encrypt",
+      password,
+      password,
+      "256",
+      "--",
+      tempInputPath,
+      tempOutputPath,
+    ]);
 
     const outputBuffer = await fs.readFile(tempOutputPath);
 
@@ -54,8 +59,7 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("PDF protect error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Failed to protect document. Ensure QPDF is installed.", { status: 500 });
+    return genericTextError("Failed to protect PDF. Please try again.", 500);
   } finally {
     if (tempInputPath) {
       try { await fs.unlink(tempInputPath); } catch {}

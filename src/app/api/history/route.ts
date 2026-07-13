@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { rateLimitAuthenticatedRequest } from "@/lib/rate-limit";
+import { historyInputSchema, validateJsonRequest } from "@/lib/validation";
 
 // GET: Retrieve user history
 export async function GET(req: NextRequest) {
@@ -9,6 +11,11 @@ export async function GET(req: NextRequest) {
     const session = await getServerSession(authOptions);
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const limitedResponse = rateLimitAuthenticatedRequest(req, session.user.id);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     const history = await prisma.history.findMany({
@@ -32,17 +39,16 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    let body;
-    try {
-      body = await req.json();
-    } catch (e) {
-      return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+    const limitedResponse = rateLimitAuthenticatedRequest(req, session.user.id);
+    if (limitedResponse) {
+      return limitedResponse;
     }
-    const { operation } = body;
 
-    if (!operation || typeof operation !== "string") {
-      return NextResponse.json({ error: "Missing or invalid operation field" }, { status: 400 });
+    const validatedInput = await validateJsonRequest(req, historyInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
     }
+    const { operation } = validatedInput.data;
 
     const newHistory = await prisma.history.create({
       data: {

@@ -1,22 +1,31 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { pageNumbersInputSchema, validateFormData } from "@/lib/validation";
+import { genericTextError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const position = (formData.get("position") as string) || "bottom-right";
-    const format = (formData.get("format") as string) || "{n}";
-    const startNum = parseInt(formData.get("startNum") as string) || 1;
-    const fontSize = parseInt(formData.get("fontSize") as string) || 12;
-    const colorHex = (formData.get("color") as string) || "#000000";
-    const pagesRange = (formData.get("pages") as string) || "all";
-
-    if (!file) {
-      return new NextResponse("No file uploaded", { status: 400 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const formData = await req.formData();
+    const validatedInput = validateFormData(formData, pageNumbersInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
+    const { file, position, format, color: colorHex, pages: pagesRange } = validatedInput.data;
+    const startNum = Number(validatedInput.data.startNum);
+    const fontSize = Number(validatedInput.data.fontSize);
+
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const buffer = upload.buffer;
     const pdfDoc = await PDFDocument.load(buffer);
     const totalPages = pdfDoc.getPageCount();
 
@@ -125,9 +134,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Page numbers error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Failed to add page numbers.", {
-      status: 500,
-    });
+    return genericTextError("Failed to add page numbers. Please try again.", 500);
   }
 }

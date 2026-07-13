@@ -1,19 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { imagesToPdfInputSchema, validateFilesFormData } from "@/lib/validation";
+import { genericTextError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
-    const files = formData.getAll("files") as File[];
-
-    if (!files || files.length === 0) {
-      return new NextResponse("No files uploaded", { status: 400 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
+
+    const formData = await req.formData();
+    const validatedInput = validateFilesFormData(formData, imagesToPdfInputSchema, ["files"]);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
+    const { files } = validatedInput.data;
 
     const pdfDoc = await PDFDocument.create();
 
     for (const file of files) {
-      const buffer = Buffer.from(await file.arrayBuffer());
+      const upload = await readValidatedUpload(file, "image");
+      if (!upload.success) {
+        return upload.response;
+      }
+      const buffer = upload.buffer;
       const lowerName = file.name.toLowerCase();
       let image;
 
@@ -22,9 +35,7 @@ export async function POST(req: NextRequest) {
           image = await pdfDoc.embedPng(buffer);
         } else if (lowerName.endsWith(".jpg") || lowerName.endsWith(".jpeg")) {
           image = await pdfDoc.embedJpg(buffer);
-        } else {
-          continue; // Skip unsupported types
-        }
+      }
       } catch (e) {
         console.error(`Error embedding ${file.name}:`, e);
         continue;
@@ -56,7 +67,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Images to PDF conversion error:", error);
-    const errorMessage = error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Failed to convert images to PDF.", { status: 500 });
+    return genericTextError("Failed to convert images to PDF. Please try again.", 500);
   }
 }

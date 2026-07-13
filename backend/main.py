@@ -3,6 +3,7 @@ import sys
 import shutil
 import uuid
 import json
+import traceback
 
 # Add parent directory to Python path to resolve 'backend' imports in production
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -29,14 +30,56 @@ app.add_middleware(
 JOBS_DIR = os.path.join(os.getenv("TEMP", "/tmp"), "pdf_enhance_jobs")
 os.makedirs(JOBS_DIR, exist_ok=True)
 
+PDF_HEADER_SCAN_BYTES = 1024
+MAX_ENHANCE_PDF_BYTES = int(os.getenv("UPLOAD_MAX_ENHANCE_PDF_BYTES", str(25 * 1024 * 1024)))
+MAX_IMAGE_BYTES = int(os.getenv("UPLOAD_MAX_IMAGE_BYTES", str(25 * 1024 * 1024)))
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+
 # Import CLI processing method (handles actual logic)
 from backend.enhance_cli import process_pdf, write_status
 from datetime import datetime
+
+def sanitize_status(status_data):
+    if status_data.get("status") == "failed" and status_data.get("error"):
+        sanitized = dict(status_data)
+        sanitized["error"] = "Enhancement failed. Please try again."
+        return sanitized
+    return status_data
+
+async def read_limited_upload(file, max_bytes):
+    contents = await file.read(max_bytes + 1)
+    if not contents:
+        raise HTTPException(status_code=400, detail="Invalid file upload.")
+    if len(contents) > max_bytes:
+        raise HTTPException(status_code=413, detail="Uploaded file is too large.")
+    return contents
+
+def is_pdf_content(contents):
+    return b"%PDF-" in contents[:PDF_HEADER_SCAN_BYTES]
+
+def is_jpeg_content(contents):
+    return len(contents) >= 3 and contents[0:3] in (b"\xff\xd8\xff",)
+
+def is_png_content(contents):
+    return contents.startswith(PNG_SIGNATURE)
+
+def write_private_file(path, contents):
+    with open(path, "wb") as buffer:
+        buffer.write(contents)
+    try:
+        os.chmod(path, 0o600)
+    except OSError:
+        pass
 
 @app.post("/api/enhance")
 async def enhance_pdf(background_tasks: BackgroundTasks, file: UploadFile = File(...)):
     if not file.filename.lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    if file.content_type != "application/pdf":
+        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+    contents = await read_limited_upload(file, MAX_ENHANCE_PDF_BYTES)
+    if not is_pdf_content(contents):
+        raise HTTPException(status_code=400, detail="Invalid file content.")
         
     job_id = str(uuid.uuid4())
     input_path = os.path.join(JOBS_DIR, f"{job_id}_input.pdf")
@@ -44,10 +87,11 @@ async def enhance_pdf(background_tasks: BackgroundTasks, file: UploadFile = File
     
     # Save uploaded file
     try:
-        with open(input_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+        write_private_file(input_path, contents)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to save uploaded file: {str(e)}")
+        print("Failed to save uploaded enhancement file:", repr(e), file=sys.stderr)
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Failed to start enhancement. Please try again.")
         
     # Start background task to process PDF
     background_tasks.add_task(process_pdf, job_id, input_path, output_path, JOBS_DIR)
@@ -66,6 +110,11 @@ async def enhance_image(file: UploadFile = File(...)):
     ext = file.filename.split(".")[-1].lower()
     if ext not in ["jpg", "jpeg", "png"]:
         raise HTTPException(status_code=400, detail="Only JPG, JPEG, and PNG images are supported.")
+    if file.content_type not in ["image/jpeg", "image/png"]:
+        raise HTTPException(status_code=400, detail="Only JPG, JPEG, and PNG images are supported.")
+    contents = await read_limited_upload(file, MAX_IMAGE_BYTES)
+    if not (is_jpeg_content(contents) or is_png_content(contents)):
+        raise HTTPException(status_code=400, detail="Invalid file content.")
         
     try:
         import cv2
@@ -73,7 +122,6 @@ async def enhance_image(file: UploadFile = File(...)):
         from backend.core.enhancer import enhance_page
         
         # Read file contents into numpy array
-        contents = await file.read()
         nparr = np.frombuffer(contents, np.uint8)
         img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
         if img is None:
@@ -89,10 +137,12 @@ async def enhance_image(file: UploadFile = File(...)):
         _, encoded_img = cv2.imencode(img_format, enhanced)
         return Response(content=encoded_img.tobytes(), media_type=mime_type)
         
+    except HTTPException:
+        raise
     except Exception as e:
-        import traceback
+        print("Image enhancement failed:", repr(e), file=sys.stderr)
         traceback.print_exc()
-        raise HTTPException(status_code=500, detail=f"Image enhancement failed: {str(e)}")
+        raise HTTPException(status_code=500, detail="Image enhancement failed. Please try again.")
 
 @app.get("/api/enhance/{job_id}")
 async def get_status(job_id: str):
@@ -103,9 +153,11 @@ async def get_status(job_id: str):
     try:
         with open(status_path, "r", encoding="utf-8") as f:
             status_data = json.load(f)
-        return status_data
+        return sanitize_status(status_data)
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Error reading job status: {str(e)}")
+        print("Error reading enhancement job status:", repr(e), file=sys.stderr)
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail="Failed to check enhancement status. Please try again.")
 
 @app.get("/api/enhance/{job_id}/download")
 async def download_pdf(job_id: str):

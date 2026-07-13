@@ -214,7 +214,7 @@ function AuthContent() {
           </AppButton>
           
           {/* Test Login for Dev Only */}
-          {process.env.NODE_ENV === "development" && (
+          {process.env.NODE_ENV === "development" && process.env.NEXT_PUBLIC_ENABLE_TEST_LOGIN === "true" && (
             <AppButton 
               variant="ghost" 
               onClick={() => signIn("test-account")}

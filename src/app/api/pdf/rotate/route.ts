@@ -1,49 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument, degrees } from "pdf-lib";
-import { rateLimit } from "@/lib/rate-limit";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { rotatePdfInputSchema, validateFormData } from "@/lib/validation";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
-    if (!rateLimit(ip, 10, 60000)) {
-      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const rotation = parseInt(formData.get("rotation") as string);
-    const pagesStr = formData.get("pages") as string;
-
-    if (!file) {
-      return NextResponse.json(
-        { error: "No file uploaded" },
-        { status: 400 }
-      );
+    const validatedInput = validateFormData(formData, rotatePdfInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
     }
+    const { file, pages: pagesStr } = validatedInput.data;
+    const rotation = Number(validatedInput.data.rotation);
 
-    if (!rotation || ![0, 90, 180, 270].includes(rotation)) {
-      return NextResponse.json(
-        { error: "Invalid rotation angle. Must be 90, 180, or 270." },
-        { status: 400 }
-      );
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
     }
-
-    if (file.type !== "application/pdf") {
-      return NextResponse.json(
-        { error: "Invalid file type. Only PDFs are allowed." },
-        { status: 400 }
-      );
-    }
-
-    if (file.size > 50 * 1024 * 1024) {
-      return NextResponse.json(
-        { error: "File size exceeds 50MB limit." },
-        { status: 400 }
-      );
-    }
-
-    const arrayBuffer = await file.arrayBuffer();
-    const pdfDoc = await PDFDocument.load(arrayBuffer);
+    const pdfDoc = await PDFDocument.load(upload.buffer);
     const pages = pdfDoc.getPages();
     const totalPages = pages.length;
 

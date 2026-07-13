@@ -1,46 +1,41 @@
 import { NextRequest, NextResponse } from "next/server";
-import { exec } from "child_process";
-import { promisify } from "util";
 import fs from "fs/promises";
 import path from "path";
 import os from "os";
-import qpdf from "node-qpdf";
-
-// Ensure qpdf uses the absolute path on this system to prevent ENOENT
-qpdf.command = process.env.QPDF_EXE || "C:\\Program Files\\qpdf 12.3.2\\bin\\qpdf.exe";
-import { rateLimit } from "@/lib/rate-limit";
-
-const execAsync = promisify(exec);
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { runQpdf } from "@/lib/qpdf";
+import { passwordPdfInputSchema, validateFormData } from "@/lib/validation";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
-    const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
-    if (!rateLimit(ip, 10, 60000)) {
-      return NextResponse.json({ error: "Too many requests" }, { status: 429 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     const formData = await req.formData();
-    const file = formData.get("file") as File;
-    const password = formData.get("password") as string;
-
-    if (!file || !password) {
-      return NextResponse.json({ error: "Missing file or password" }, { status: 400 });
+    const validatedInput = validateFormData(formData, passwordPdfInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
     }
+    const { file, password } = validatedInput.data;
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const buffer = upload.buffer;
 
     // Create temp files
     const tmpDir = os.tmpdir();
     const inputPath = path.join(tmpDir, `input_${Date.now()}.pdf`);
     const outputPath = path.join(tmpDir, `output_${Date.now()}.pdf`);
 
-    await fs.writeFile(inputPath, buffer);
+    await fs.writeFile(inputPath, buffer, { mode: 0o600 });
 
     try {
-      // Use QPDF to decrypt the PDF
-      const qpdfExe = process.env.QPDF_EXE || "C:\\Program Files\\qpdf 12.3.2\\bin\\qpdf.exe";
-      await execAsync(`"${qpdfExe}" --password="${password}" --decrypt "${inputPath}" "${outputPath}"`);
+      await runQpdf([`--password=${password}`, "--decrypt", inputPath, outputPath]);
       
       const unlockedBuffer = await fs.readFile(outputPath);
       
@@ -48,8 +43,6 @@ export async function POST(req: NextRequest) {
         headers: {
           "Content-Type": "application/pdf",
           "Content-Disposition": `attachment; filename="${file.name.replace(".pdf", "_unlocked.pdf")}"`,
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          'Authorization': `Bearer ${(process.env as any).ILOVEPDF_TOKEN || ''}`
         },
       });
     } catch (execError: unknown) {

@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { rateLimitAuthRequest } from "@/lib/rate-limit";
+import { forgotPasswordInputSchema, validateJsonRequest } from "@/lib/validation";
 import crypto from "crypto";
 
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
+    const validatedInput = await validateJsonRequest(req, forgotPasswordInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
 
-    if (!email) {
-      return NextResponse.json({ message: "Email is required" }, { status: 400 });
+    const { email } = validatedInput.data;
+    const limitedResponse = rateLimitAuthRequest(req, email);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     const user = await prisma.user.findUnique({

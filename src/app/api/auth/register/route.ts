@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { rateLimitAuthRequest } from "@/lib/rate-limit";
+import { registerInputSchema, validateJsonRequest } from "@/lib/validation";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
   try {
-    const { email, password, name } = await req.json();
+    const validatedInput = await validateJsonRequest(req, registerInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
 
-    if (!email || !password) {
-      return NextResponse.json({ message: "Email and password are required." }, { status: 400 });
+    const { email, password, name } = validatedInput.data;
+    const limitedResponse = rateLimitAuthRequest(req, email);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     // Check if user already exists

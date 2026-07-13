@@ -1,13 +1,20 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { rateLimitAuthRequest } from "@/lib/rate-limit";
+import { resetPasswordInputSchema, validateJsonRequest } from "@/lib/validation";
 import bcrypt from "bcryptjs";
 
 export async function POST(req: Request) {
   try {
-    const { email, token, newPassword } = await req.json();
+    const validatedInput = await validateJsonRequest(req, resetPasswordInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
 
-    if (!email || !token || !newPassword) {
-      return NextResponse.json({ message: "Missing required fields." }, { status: 400 });
+    const { email, token, newPassword } = validatedInput.data;
+    const limitedResponse = rateLimitAuthRequest(req, email);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     // Find the token

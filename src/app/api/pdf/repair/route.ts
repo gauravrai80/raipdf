@@ -1,43 +1,35 @@
 import { NextRequest, NextResponse } from "next/server";
-import { exec } from "child_process";
-import { promisify } from "util";
 import fs from "fs/promises";
 import path from "path";
 import os from "os";
 import { PDFDocument } from "pdf-lib";
-import { rateLimit } from "@/lib/rate-limit";
-
-const execAsync = promisify(exec);
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { runQpdf } from "@/lib/qpdf";
+import { pdfFileInputSchema, validateFormData } from "@/lib/validation";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   let tempInputPath = "";
   let tempOutputPath = "";
 
   try {
-    // Apply rate limiting (15 requests per minute)
-    const ip = req.headers.get("x-forwarded-for") || "127.0.0.1";
-    if (rateLimit && !rateLimit(ip, 15, 60000)) {
-      return NextResponse.json({ error: "Too many requests. Please try again in a minute." }, { status: 429 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
     const formData = await req.formData();
-    const file = formData.get("file") as File;
-
-    if (!file) {
-      return NextResponse.json({ error: "No file uploaded" }, { status: 400 });
+    const validatedInput = validateFormData(formData, pdfFileInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
     }
+    const { file } = validatedInput.data;
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
-
-    // Check if the file contains the PDF magic header in the first 1024 bytes
-    const headerBytes = new Uint8Array(arrayBuffer.slice(0, 1024));
-    const headerText = new TextDecoder("utf-8").decode(headerBytes);
-    if (!headerText.includes("%PDF-")) {
-      return NextResponse.json({ 
-        error: "The uploaded file is not a valid PDF. It may be an HTML page, image, or another file format renamed to .pdf." 
-      }, { status: 400 });
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
     }
+    const buffer = upload.buffer;
 
     // Create unique temp file paths
     const tmpDir = os.tmpdir();
@@ -46,22 +38,24 @@ export async function POST(req: NextRequest) {
     tempOutputPath = path.join(tmpDir, `output_repair_${uniqueId}.pdf`);
 
     // Write input file to temp path
-    await fs.writeFile(tempInputPath, buffer);
+    await fs.writeFile(tempInputPath, buffer, { mode: 0o600 });
 
     let repairedBuffer: Buffer | null = null;
     let repairMethod = "qpdf";
 
     // 1. Try repairing using QPDF
     try {
-      const qpdfExe = process.env.QPDF_EXE || "C:\\Program Files\\qpdf 12.3.2\\bin\\qpdf.exe";
-      
       try {
-        // qpdf input.pdf output.pdf
-        await execAsync(`"${qpdfExe}" "${tempInputPath}" "${tempOutputPath}"`);
+        await runQpdf([tempInputPath, tempOutputPath]);
         repairedBuffer = await fs.readFile(tempOutputPath);
-      } catch (qpdfError: any) {
+      } catch (qpdfError: unknown) {
         // Exit code 3 means there were warnings or recoverable errors, but the output file was still written.
-        if (qpdfError.code === 3) {
+        const exitCode =
+          typeof qpdfError === "object" && qpdfError && "code" in qpdfError
+            ? qpdfError.code
+            : undefined;
+
+        if (exitCode === 3) {
           try {
             repairedBuffer = await fs.readFile(tempOutputPath);
           } catch (readErr) {

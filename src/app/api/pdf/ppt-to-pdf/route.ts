@@ -3,28 +3,43 @@ import CloudConvert from "cloudconvert";
 import fs from "fs";
 import os from "os";
 import path from "path";
+import crypto from "crypto";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { pptToPdfInputSchema, validateFormData } from "@/lib/validation";
+import { conversionFailed, conversionServiceUnavailable } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   let tempFilePath = "";
   
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File;
-
-    if (!file) {
-      return new NextResponse("No file uploaded", { status: 400 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
+    const formData = await req.formData();
+    const validatedInput = validateFormData(formData, pptToPdfInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
+    const { file } = validatedInput.data;
+
     if (!process.env.CLOUDCONVERT_API_KEY) {
-      return new NextResponse("CloudConvert API key is missing. Please add it to your .env file.", { status: 500 });
+      console.error("PPT to PDF conversion unavailable: missing CloudConvert API key.");
+      return conversionServiceUnavailable();
     }
 
     const useSandbox = process.env.CLOUDCONVERT_SANDBOX === "true";
     const cloudConvert = new CloudConvert(process.env.CLOUDCONVERT_API_KEY, useSandbox);
-    const buffer = Buffer.from(await file.arrayBuffer());
+    const upload = await readValidatedUpload(file, "presentation");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const buffer = upload.buffer;
     
-    tempFilePath = path.join(os.tmpdir(), `upload-${Date.now()}-${file.name || "document.pptx"}`);
-    fs.writeFileSync(tempFilePath, buffer);
+    tempFilePath = path.join(os.tmpdir(), `upload-${crypto.randomUUID()}${path.extname(file.name).toLowerCase()}`);
+    fs.writeFileSync(tempFilePath, buffer, { mode: 0o600 });
     
     const job = await cloudConvert.jobs.create({
       tasks: {
@@ -76,13 +91,13 @@ export async function POST(req: NextRequest) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     
     if (errorMessage.includes("Payment Required") || errorMessage.includes("402")) {
-      return new NextResponse("CloudConvert daily limit reached. Please upgrade your plan or try again tomorrow.", { status: 402 });
+      return conversionServiceUnavailable();
     }
     if (errorMessage.includes("Unauthorized") || errorMessage.includes("401")) {
-      return new NextResponse("Invalid CloudConvert API key. Please check your .env configuration.", { status: 401 });
+      return conversionServiceUnavailable();
     }
     
-    return new NextResponse(errorMessage || "Failed to convert document.", { status: 500 });
+    return conversionFailed();
   } finally {
     if (tempFilePath && fs.existsSync(tempFilePath)) {
       try {

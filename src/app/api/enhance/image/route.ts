@@ -4,21 +4,33 @@ import path from "path";
 import os from "os";
 import crypto from "crypto";
 import { spawn } from "child_process";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { imageEnhanceInputSchema, validateFormData } from "@/lib/validation";
+import { genericJsonError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   let tempInputPath = "";
   let tempOutputPath = "";
 
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File | null;
-
-    if (!file) {
-      return NextResponse.json({ error: "No image file provided." }, { status: 400 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
-    const arrayBuffer = await file.arrayBuffer();
-    const buffer = Buffer.from(arrayBuffer);
+    const formData = await req.formData();
+    const validatedInput = validateFormData(formData, imageEnhanceInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
+    const { file } = validatedInput.data;
+
+    const upload = await readValidatedUpload(file, "image");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const buffer = upload.buffer;
 
     // Proxy to remote backend if configured (Render / Production)
     const backendUrl = process.env.ENHANCER_BACKEND_URL;
@@ -26,7 +38,7 @@ export async function POST(req: NextRequest) {
       console.log(`Proxying image enhancement to remote backend: ${backendUrl}`);
       try {
         const proxyFormData = new FormData();
-        proxyFormData.append("file", new Blob([buffer], { type: file.type || "image/jpeg" }), file.name || "page.jpg");
+        proxyFormData.append("file", new Blob([new Uint8Array(buffer)], { type: file.type || "image/jpeg" }), file.name || "page.jpg");
 
         const proxyRes = await fetch(`${backendUrl.replace(/\/$/, "")}/api/enhance/image`, {
           method: "POST",
@@ -35,7 +47,8 @@ export async function POST(req: NextRequest) {
 
         if (!proxyRes.ok) {
           const errorText = await proxyRes.text();
-          return NextResponse.json({ error: `Remote backend server error: ${errorText}` }, { status: proxyRes.status });
+          console.error("Remote image enhancement backend error:", proxyRes.status, errorText);
+          return genericJsonError("Enhancement service is temporarily unavailable. Please try again later.", 502);
         }
 
         const resBuffer = await proxyRes.arrayBuffer();
@@ -45,9 +58,9 @@ export async function POST(req: NextRequest) {
             "Content-Type": proxyRes.headers.get("Content-Type") || "image/jpeg",
           },
         });
-      } catch (proxyError: any) {
+      } catch (proxyError: unknown) {
         console.error("Proxy image enhancement error:", proxyError);
-        return NextResponse.json({ error: `Connection to enhancement backend failed: ${proxyError.message}` }, { status: 502 });
+        return genericJsonError("Enhancement service is temporarily unavailable. Please try again later.", 502);
       }
     }
 
@@ -60,7 +73,7 @@ export async function POST(req: NextRequest) {
     tempInputPath = path.join(tempDir, `img_${fileId}_in.${fileExtension}`);
     tempOutputPath = path.join(tempDir, `img_${fileId}_out.${fileExtension}`);
 
-    await fs.writeFile(tempInputPath, buffer);
+    await fs.writeFile(tempInputPath, buffer, { mode: 0o600 });
 
     // Resolve python executable path: prioritize virtual environment if exists
     let pythonPath = "python";
@@ -89,7 +102,7 @@ export async function POST(req: NextRequest) {
       stderrData += data.toString();
     });
 
-    child.stdout.on("data", (data) => {
+    child.stdout.on("data", () => {
       // Consume stdout to prevent process block/hang
     });
 
@@ -115,18 +128,15 @@ export async function POST(req: NextRequest) {
       },
     });
 
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Local Image Enhance API Error:", error);
-    return NextResponse.json(
-      { error: `Image enhancement failed: ${error.message}` },
-      { status: 500 }
-    );
+    return genericJsonError("Image enhancement failed. Please try again.", 500);
   } finally {
     // Cleanup local temp files
     try {
       if (tempInputPath) await fs.unlink(tempInputPath);
       if (tempOutputPath) await fs.unlink(tempOutputPath);
-    } catch (e) {
+    } catch {
       // Ignored
     }
   }

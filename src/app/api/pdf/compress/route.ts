@@ -1,17 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PDFDocument } from "pdf-lib";
+import { rateLimitPublicRequest } from "@/lib/rate-limit";
+import { pdfFileInputSchema, validateFormData } from "@/lib/validation";
+import { genericTextError } from "@/lib/api-errors";
+import { readValidatedUpload } from "@/lib/upload-security";
 
 export async function POST(req: NextRequest) {
   try {
-    const formData = await req.formData();
-    const file = formData.get("file") as File;
-
-    if (!file) {
-      return new NextResponse("No file uploaded", { status: 400 });
+    const limitedResponse = rateLimitPublicRequest(req);
+    if (limitedResponse) {
+      return limitedResponse;
     }
 
-    const inputBuffer = await file.arrayBuffer();
-    const inputBytes = new Uint8Array(inputBuffer);
+    const formData = await req.formData();
+    const validatedInput = validateFormData(formData, pdfFileInputSchema);
+    if (!validatedInput.success) {
+      return validatedInput.response;
+    }
+    const { file } = validatedInput.data;
+
+    const upload = await readValidatedUpload(file, "pdf");
+    if (!upload.success) {
+      return upload.response;
+    }
+    const inputBytes = upload.buffer;
 
     // Load the PDF document - ignoring encryption and minor errors for broader compat
     const pdfDoc = await PDFDocument.load(inputBytes, {
@@ -57,10 +69,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (error) {
     console.error("Compression error:", error);
-    const errorMessage =
-      error instanceof Error ? error.message : "Unknown error";
-    return new NextResponse(errorMessage || "Internal server error", {
-      status: 500,
-    });
+    return genericTextError("Failed to compress PDF. Please try again.", 500);
   }
 }
