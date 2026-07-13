@@ -7,7 +7,7 @@ import json
 # Add parent directory to Python path to resolve 'backend' imports in production
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from fastapi import FastAPI, UploadFile, File, BackgroundTasks, HTTPException
+from fastapi import FastAPI, UploadFile, File, BackgroundTasks, HTTPException, Response
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -53,6 +53,46 @@ async def enhance_pdf(background_tasks: BackgroundTasks, file: UploadFile = File
     background_tasks.add_task(process_pdf, job_id, input_path, output_path, JOBS_DIR)
     
     return {"jobId": job_id, "status": "processing"}
+
+@app.post("/api/enhance/image")
+async def enhance_image(file: UploadFile = File(...)):
+    """
+    Directly enhances a single uploaded scanned document page image using OpenCV,
+    returning the enhanced JPEG/PNG binary data.
+    """
+    if not file.filename:
+        raise HTTPException(status_code=400, detail="Invalid file upload.")
+        
+    ext = file.filename.split(".")[-1].lower()
+    if ext not in ["jpg", "jpeg", "png"]:
+        raise HTTPException(status_code=400, detail="Only JPG, JPEG, and PNG images are supported.")
+        
+    try:
+        import cv2
+        import numpy as np
+        from backend.core.enhancer import enhance_page
+        
+        # Read file contents into numpy array
+        contents = await file.read()
+        nparr = np.frombuffer(contents, np.uint8)
+        img = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
+        if img is None:
+            raise HTTPException(status_code=400, detail="Could not decode image.")
+            
+        # Run enhancement pipeline
+        enhanced = enhance_page(img)
+        
+        # Re-encode as JPEG/PNG
+        img_format = f".{ext}" if ext in ["png", "jpg", "jpeg"] else ".jpg"
+        mime_type = "image/png" if ext == "png" else "image/jpeg"
+        
+        _, encoded_img = cv2.imencode(img_format, enhanced)
+        return Response(content=encoded_img.tobytes(), media_type=mime_type)
+        
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        raise HTTPException(status_code=500, detail=f"Image enhancement failed: {str(e)}")
 
 @app.get("/api/enhance/{job_id}")
 async def get_status(job_id: str):
