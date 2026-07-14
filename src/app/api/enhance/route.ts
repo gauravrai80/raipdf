@@ -94,6 +94,11 @@ export async function POST(req: NextRequest) {
       // Venv Python not found, fallback to system python
     }
 
+    // Open log file descriptor for redirecting stdout/stderr
+    const logPath = path.join(jobsDir, `${jobId}.log`);
+    const logFileHandle = await fs.open(logPath, "a");
+    const logFd = logFileHandle.fd;
+
     // Spawn background script
     const scriptPath = path.join(process.cwd(), "backend", "enhance_cli.py");
     const child = spawn(
@@ -107,12 +112,13 @@ export async function POST(req: NextRequest) {
       ],
       {
         detached: true,
-        stdio: "ignore"
+        stdio: ["ignore", logFd, logFd]
       }
     );
 
     // Allow Next.js process to continue independently of the child process
     child.unref();
+    await logFileHandle.close();
 
     return NextResponse.json({ jobId, status: "processing" });
 

@@ -41,7 +41,7 @@ export default function Home() {
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary text-xs font-bold uppercase tracking-wider mb-8 cursor-pointer transition-all active:scale-95 duration-150 shadow-sm"
             >
               <Sparkles className="h-3.5 w-3.5 animate-pulse" />
-              <span>New: AI-powered scan & PDF enhancer is live</span>
+              <span>New: Clean scans and manage PDFs faster with AI-powered tools</span>
               <ArrowRight className="h-3 w-3" />
             </motion.div>
           </Link>
@@ -52,7 +52,7 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.1 }}
             className="text-5xl md:text-7xl font-extrabold tracking-tight max-w-4xl mb-6 leading-[1.05] text-foreground"
           >
-            Your intelligent workspace for <span className="text-primary">every PDF.</span>
+            Your easiest way to edit, convert, scan, and manage PDFs.
           </motion.h1>
           
           <motion.p 
@@ -61,7 +61,7 @@ export default function Home() {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-10 leading-relaxed"
           >
-            Edit, convert, compress, scan, and protect documents faster with AI-powered PDF tools built for everyday professional work.
+            RaiPDF helps anyone work with documents in minutes. Merge files, compress large PDFs, convert formats, clean scanned pages, add text, protect files, and organize everything from one simple workspace.
           </motion.p>
           
           {/* Homepage Search Bar */}
@@ -85,7 +85,7 @@ export default function Home() {
               <input
                 type="text"
                 name="q"
-                placeholder="Search 30+ tools like merge, compress, zip..."
+                placeholder="Search tools like merge, compress, convert, scan..."
                 className="w-full pl-12 pr-28 py-3.5 rounded-2xl border border-border bg-card/60 backdrop-blur-md text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50 text-sm font-semibold shadow-md transition-all duration-200"
               />
               <button
@@ -123,19 +123,19 @@ export default function Home() {
           >
             {[
               {
+                icon: <CheckCircle className="h-4 w-4" />,
+                title: "Easy for Everyone",
+                copy: "No technical setup. Pick a tool, upload your file, and download the result.",
+              },
+              {
+                icon: <Sparkles className="h-4 w-4" />,
+                title: "Smart Document Tools",
+                copy: "Handle everyday PDF tasks like editing, merging, converting, scanning, and compressing.",
+              },
+              {
                 icon: <FileCheck className="h-4 w-4" />,
-                title: "Content-checked uploads",
-                copy: "Files are validated by type, size, format, and real content.",
-              },
-              {
-                icon: <LockKeyhole className="h-4 w-4" />,
-                title: "Private processing",
-                copy: "Uploads stay in temporary isolated storage, outside the web root.",
-              },
-              {
-                icon: <ShieldCheck className="h-4 w-4" />,
-                title: "Safer API responses",
-                copy: "Users see clear messages, while full details stay in server logs.",
+                title: "Safer File Handling",
+                copy: "Uploads are checked by type, size, format, and file content before processing.",
               },
             ].map((item) => (
               <div key={item.title} className="rounded-xl border border-border bg-card/70 p-4 shadow-sm">
@@ -172,7 +172,7 @@ export default function Home() {
                 Scan & Enhance Documents
               </h3>
               <p className="text-muted-foreground text-sm max-w-lg mb-8 leading-relaxed">
-                Scan invoices, receipts, or paper documents with your camera, auto-detect edges, and instantly clean them up using our new AI-powered document enhancer.
+                Turn receipts, notes, forms, invoices, and paper documents into cleaner digital PDFs. Capture with your camera, fix edges, reduce shadows, and make text easier to read.
               </p>
               <AppButton variant="secondary" className="group-hover:border-primary group-hover:text-primary group-hover:bg-primary/5 transition-all duration-300 px-8 py-5 rounded-xl font-semibold">
                 Start Scanning
@@ -185,28 +185,28 @@ export default function Home() {
         <section className="w-full bg-secondary/50 dark:bg-zinc-900/30 py-24 border-t border-border">
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <div className="text-center md:text-left mb-16">
-              <h2 className="text-3xl font-bold text-foreground mb-2">Powerful tools, simple workflow.</h2>
-              <p className="text-muted-foreground">Everything you need to manage your documents in one place.</p>
+              <h2 className="text-3xl font-bold text-foreground mb-2">Popular tools for everyday PDF work.</h2>
+              <p className="text-muted-foreground">Use the tools people need most, from quick edits to file conversion, without installing heavy desktop software.</p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <ToolCard 
                 title="Edit PDF" 
-                description="Add text, images, shapes or freehand annotations to a PDF document."
+                description="Add text, images, shapes, highlights, and notes to a PDF."
                 icon={<Type className="h-6 w-6" />}
                 href="/tools/edit"
                 color="yellow"
               />
               <ToolCard 
                 title="Merge PDF" 
-                description="Combine multiple PDFs and images into a single document."
+                description="Combine multiple PDF files into one clean document."
                 icon={<Combine className="h-6 w-6" />}
                 href="/tools/merge"
                 color="blue"
               />
               <ToolCard 
                 title="AI PDF Enhancer" 
-                description="Instantly clean up scanned pages, remove shadows, and sharpen blurred text."
+                description="Clean scanned pages, reduce shadows, and improve readability."
                 icon={<Sparkles className="h-6 w-6" />}
                 href="/tools/enhance"
                 color="red"
@@ -214,7 +214,7 @@ export default function Home() {
               />
               <ToolCard 
                 title="Compress PDF" 
-                description="Reduce file size while optimizing for maximal PDF quality."
+                description="Reduce file size while keeping your document easy to read."
                 icon={<Minimize className="h-6 w-6" />}
                 href="/tools/compress"
                 color="green"
@@ -236,10 +236,10 @@ export default function Home() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
             <div className="space-y-6">
               <h2 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
-                Designed for speed, built for security.
+                Simple for anyone. Thoughtful behind the scenes.
               </h2>
               <p className="text-lg text-muted-foreground leading-relaxed">
-                RaiPDF validates requests before processing, checks uploaded file content instead of trusting extensions, and keeps internal errors out of user-facing responses.
+                RaiPDF keeps the workflow easy for everyday users while using stricter validation, safer uploads, and clear error handling in the background.
               </p>
               
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
@@ -248,8 +248,8 @@ export default function Home() {
                     <Zap className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Fast Processing</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Optimized PDF engines keep common document actions quick.</p>
+                    <h4 className="font-semibold text-foreground">Fast Results</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Finish common PDF tasks quickly in your browser.</p>
                   </div>
                 </div>
                 
@@ -258,8 +258,8 @@ export default function Home() {
                     <FileCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Strict File Checks</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Uploads must match allowed type, size, format, and byte signature.</p>
+                    <h4 className="font-semibold text-foreground">Checked Uploads</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Files must match supported type, size, format, and real content.</p>
                   </div>
                 </div>
 
@@ -268,8 +268,8 @@ export default function Home() {
                     <LockKeyhole className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Isolated Storage</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Temporary uploads are stored outside public web folders.</p>
+                    <h4 className="font-semibold text-foreground">Private Temporary Processing</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Uploaded files are handled in temporary storage outside public web folders.</p>
                   </div>
                 </div>
 
@@ -278,8 +278,8 @@ export default function Home() {
                     <ShieldCheck className="h-5 w-5" />
                   </div>
                   <div>
-                    <h4 className="font-semibold text-foreground">Safe Error Handling</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Debug details stay server-side instead of leaking to users.</p>
+                    <h4 className="font-semibold text-foreground">Clear Messages</h4>
+                    <p className="text-sm text-muted-foreground mt-1">Users see simple messages, while technical details stay in server logs.</p>
                   </div>
                 </div>
               </div>
@@ -291,9 +291,9 @@ export default function Home() {
                 <div className="h-20 w-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6 shadow-sm border border-primary/10">
                   <Server className="h-10 w-10" />
                 </div>
-                <h3 className="text-2xl font-bold text-foreground mb-2">Secure Processing Flow</h3>
+                <h3 className="text-2xl font-bold text-foreground mb-2">Built for real document work</h3>
                 <p className="text-muted-foreground max-w-sm mb-6 text-sm">
-                  Every upload is checked before processing, handled as data, and returned through controlled API responses.
+                  Whether you are submitting homework, sending client files, organizing office records, cleaning scanned pages, or preparing forms, RaiPDF keeps the process simple and predictable.
                 </p>
                 <Link href="/tools/merge">
                   <AppButton variant="secondary" className="shadow-sm">Explore Tools</AppButton>
@@ -307,8 +307,8 @@ export default function Home() {
         <section className="w-full bg-secondary/50 dark:bg-zinc-900/30 py-24 border-t border-border">
           <div className="max-w-5xl mx-auto px-6 lg:px-8">
             <div className="text-center mb-16">
-              <h2 className="text-3xl font-bold text-foreground mb-2">Simple, transparent pricing</h2>
-              <p className="text-muted-foreground">Start for free, upgrade when you need more power.</p>
+              <h2 className="text-3xl font-bold text-foreground mb-2">Simple plans for simple PDF work.</h2>
+              <p className="text-muted-foreground">Start free for quick tasks. Upgrade when you need more power, larger files, and advanced tools.</p>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
@@ -316,20 +316,20 @@ export default function Home() {
               <div className="glass-panel rounded-[20px] p-8 flex flex-col bg-card border border-border shadow-sm">
                 <h3 className="text-xl font-bold mb-1 text-foreground">Free</h3>
                 <div className="text-4xl font-extrabold text-foreground mb-6">$0<span className="text-lg font-normal text-muted-foreground">/month</span></div>
-                <p className="text-muted-foreground text-sm mb-6">Perfect for occasional use.</p>
+                <p className="text-muted-foreground text-sm mb-6">Great for quick PDF tasks.</p>
                 
                 <ul className="space-y-4 mb-8 flex-1 text-sm">
                   <li className="flex items-center gap-3 text-muted-foreground">
                     <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                    <span>Access to basic PDF tools</span>
+                    <span>Access to essential PDF tools</span>
                   </li>
                   <li className="flex items-center gap-3 text-muted-foreground">
                     <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                    <span>Process up to 3 files per day</span>
+                    <span>Limited daily processing</span>
                   </li>
                   <li className="flex items-center gap-3 text-muted-foreground">
                     <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
-                    <span>Max file size 15MB</span>
+                    <span>Good for occasional use</span>
                   </li>
                 </ul>
                 
@@ -350,24 +350,24 @@ export default function Home() {
                   </span>
                 </div>
                 <div className="text-4xl font-extrabold text-foreground mb-6 mt-1">$9<span className="text-lg font-normal text-muted-foreground">/month</span></div>
-                <p className="text-muted-foreground text-sm mb-6">For professionals and teams.</p>
+                <p className="text-muted-foreground text-sm mb-6">For frequent document work.</p>
                 
                 <ul className="space-y-4 mb-8 flex-1 text-sm">
                   <li className="flex items-center gap-3 text-foreground font-medium">
                     <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
-                    <span>Unlimited file processing</span>
+                    <span>More file processing</span>
                   </li>
                   <li className="flex items-center gap-3 text-foreground font-medium">
                     <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
-                    <span>Max file size 2GB</span>
+                    <span>Larger file support</span>
                   </li>
                   <li className="flex items-center gap-3 text-foreground font-medium">
                     <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
-                    <span>Batch processing</span>
+                    <span>Batch tools</span>
                   </li>
                   <li className="flex items-center gap-3 text-foreground font-medium">
                     <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
-                    <span>Advanced AI OCR & Translation</span>
+                    <span>Advanced AI, OCR, and translation tools</span>
                   </li>
                 </ul>
                 
@@ -387,28 +387,42 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-foreground mb-2 flex items-center justify-center gap-2">
               <HelpCircle className="h-7 w-7 text-primary" /> FAQ
             </h2>
-            <p className="text-muted-foreground">Common questions about the RaiPDF Premium Document Workspace.</p>
+            <p className="text-muted-foreground">Questions people ask before using RaiPDF.</p>
           </div>
 
           <div className="space-y-6">
             <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
-              <h4 className="font-semibold text-foreground text-base">Is my data secure on RaiPDF?</h4>
+              <h4 className="font-semibold text-foreground text-base">Is RaiPDF easy to use if I am not technical?</h4>
               <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                RaiPDF validates uploads by content, stores temporary processing files outside the public web root, and avoids exposing internal error details in API responses.
+                Yes. Choose a tool, upload your file, and download the result. RaiPDF is designed for everyday users, not only technical teams.
               </p>
             </div>
 
             <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
-              <h4 className="font-semibold text-foreground text-base">Are there any file size limits?</h4>
+              <h4 className="font-semibold text-foreground text-base">What can I do with RaiPDF?</h4>
               <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                Free users can upload files up to 15MB in size. Pro subscribers enjoy a generous file size limit of up to 2GB per document, enabling seamless processing of large books and legal drafts.
+                You can merge, compress, convert, edit, protect, unlock, organize, scan, enhance, OCR, translate, and manage PDFs from one workspace.
               </p>
             </div>
 
             <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
-              <h4 className="font-semibold text-foreground text-base">Can I cancel my subscription?</h4>
+              <h4 className="font-semibold text-foreground text-base">Are uploaded files checked?</h4>
               <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
-                Yes, you can cancel your subscription at any time directly from your billing settings panel. You will retain access to Pro features until the end of your billing cycle.
+                Yes. RaiPDF checks file type, size, format, and content before processing supported uploads.
+              </p>
+            </div>
+
+            <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
+              <h4 className="font-semibold text-foreground text-base">Do I need to install software?</h4>
+              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                No. RaiPDF runs in your browser, so you can use PDF tools without installing a desktop app.
+              </p>
+            </div>
+
+            <div className="glass-panel rounded-[20px] p-6 bg-card border border-border">
+              <h4 className="font-semibold text-foreground text-base">Can technical users trust the workflow?</h4>
+              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                Yes. RaiPDF uses strict request validation, rate limiting, safer upload handling, controlled error responses, and server-side logging for debugging.
               </p>
             </div>
           </div>

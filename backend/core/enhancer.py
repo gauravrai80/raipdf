@@ -1,6 +1,9 @@
 import cv2
 import numpy as np
 
+# Disable OpenCV multi-threading to prevent deadlocks in spawned/detached processes
+cv2.setNumThreads(0)
+
 def detect_skew_angle(gray):
     """
     Detects the skew angle of text lines in a grayscale image.

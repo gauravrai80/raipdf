@@ -14,6 +14,9 @@ import fitz  # PyMuPDF
 import cv2
 import numpy as np
 from PIL import Image
+
+# Disable OpenCV multi-threading to prevent deadlocks in spawned/detached processes
+cv2.setNumThreads(0)
 from backend.core.enhancer import enhance_page
 
 def write_status(jobs_dir, job_id, status_dict):
