@@ -268,15 +268,16 @@ export function ExportPanel() {
   };
 
   return (
-    <div className="h-20 bg-card border-t border-border flex items-center justify-between px-3 sm:px-6 gap-2 z-10 select-none">
-      {/* Export Format Settings */}
-      <div className="flex items-center gap-2 sm:gap-6 min-w-0">
-        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
-          <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase shrink-0">Format:</span>
+    <div className="min-h-16 py-2.5 bg-card border-t border-border flex items-center px-4 sm:px-6 z-10 select-none">
+      {/* Export Settings & Action Button Container */}
+      <div className="flex flex-wrap items-center gap-3 sm:gap-4 md:gap-5 w-full">
+        {/* Format Select */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase shrink-0 hidden sm:inline">Format:</span>
           <select
             value={exportFormat}
             onChange={(e) => setExportFormat(e.target.value as ScannerExportFormat)}
-            className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
+            className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-2.5 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
           >
             <option value="pdf-high">PDF (High Quality)</option>
             <option value="pdf-compressed">PDF (Compressed)</option>
@@ -287,14 +288,15 @@ export function ExportPanel() {
 
         {exportFormat.startsWith("pdf") && (
           <>
-            <div className="h-5 w-px bg-border hidden sm:block" />
+            <div className="h-5 w-px bg-border shrink-0" />
 
-            <div className="items-center gap-3 hidden sm:flex">
-              <span className="text-xs font-bold text-muted-foreground uppercase">Size:</span>
+            {/* Size Select */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase shrink-0 hidden sm:inline">Size:</span>
               <select
                 value={pageSize}
                 onChange={(e) => setPageSize(e.target.value as PageSize)}
-                className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
+                className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-2.5 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
               >
                 <option value="a4">A4</option>
                 <option value="letter">Letter</option>
@@ -303,14 +305,15 @@ export function ExportPanel() {
               </select>
             </div>
 
-            <div className="h-5 w-px bg-border hidden md:block" />
+            <div className="h-5 w-px bg-border shrink-0" />
 
-            <div className="items-center gap-3 hidden md:flex">
-              <span className="text-xs font-bold text-muted-foreground uppercase">Margins:</span>
+            {/* Margins Select */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+              <span className="text-[10px] sm:text-xs font-bold text-muted-foreground uppercase shrink-0 hidden sm:inline">Margins:</span>
               <select
                 value={margin}
                 onChange={(e) => setMargin(e.target.value as ExportMargin)}
-                className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-3 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
+                className="bg-secondary dark:bg-zinc-800 border border-border text-foreground rounded-lg text-xs font-semibold px-2.5 py-1.5 focus:ring-1 focus:ring-primary focus:outline-none shrink-0 cursor-pointer"
               >
                 <option value="none">None</option>
                 <option value="small">Small</option>
@@ -320,19 +323,19 @@ export function ExportPanel() {
             </div>
           </>
         )}
-      </div>
 
-      {/* Export Action Trigger */}
-      <AppButton
-        variant="primary"
-        onClick={handleExport}
-        className="px-4 sm:px-6 py-2 shadow-lg shadow-primary/10 gap-1.5 sm:gap-2 h-11 shrink-0 text-xs sm:text-sm"
-      >
-        <Download className="w-4 h-4 sm:w-4.5 sm:h-4.5 shrink-0" />
-        <span className="truncate">
-          {exportFormat.startsWith("pdf") ? "Download PDF" : "Download Images"}
-        </span>
-      </AppButton>
+        <div className="h-5 w-px bg-border shrink-0" />
+
+        {/* Circular Download Button */}
+        <AppButton
+          variant="primary"
+          onClick={handleExport}
+          className="w-10 h-10 sm:w-11 sm:h-11 rounded-full p-0 flex items-center justify-center shadow-lg shadow-primary/15 shrink-0"
+          title={exportFormat.startsWith("pdf") ? "Download PDF" : "Download Images"}
+        >
+          <Download className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0" />
+        </AppButton>
+      </div>
     </div>
   );
 }
