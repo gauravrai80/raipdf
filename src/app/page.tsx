@@ -6,18 +6,18 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { ToolCard } from "@/components/ui/ToolCard";
 import { motion } from "framer-motion";
-import { 
-  ArrowRight, 
-  Combine, 
-  Minimize, 
-  Type, 
+import {
+  ArrowRight,
+  Combine,
+  Minimize,
+  Type,
   Sparkles,
   CheckCircle,
   FileCheck,
   LockKeyhole,
   ShieldCheck,
   Server,
-  Zap, 
+  Zap,
   HelpCircle,
   Scan,
   Search
@@ -34,7 +34,7 @@ export default function Home() {
         {/* Hero Section */}
         <section className="w-full max-w-7xl mx-auto px-6 lg:px-8 pt-32 pb-24 flex flex-col items-center text-center relative overflow-hidden">
           <Link href="/tools/enhance">
-            <motion.div 
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
@@ -45,8 +45,8 @@ export default function Home() {
               <ArrowRight className="h-3 w-3" />
             </motion.div>
           </Link>
-          
-          <motion.h1 
+
+          <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.1 }}
@@ -54,8 +54,8 @@ export default function Home() {
           >
             Your easiest way to edit, convert, scan, and manage PDFs.
           </motion.h1>
-          
-          <motion.p 
+
+          <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
@@ -63,7 +63,7 @@ export default function Home() {
           >
             RaiPDF helps anyone work with documents in minutes. Merge files, compress large PDFs, convert formats, clean scanned pages, add text, protect files, and organize everything from one simple workspace.
           </motion.p>
-          
+
           {/* Homepage Search Bar */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -96,8 +96,8 @@ export default function Home() {
               </button>
             </form>
           </motion.div>
-          
-          <motion.div 
+
+          <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.5, delay: 0.3 }}
@@ -115,55 +115,21 @@ export default function Home() {
             </Link>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.35 }}
-            className="mt-12 grid w-full max-w-4xl grid-cols-1 gap-3 text-left sm:grid-cols-3"
-          >
-            {[
-              {
-                icon: <CheckCircle className="h-4 w-4" />,
-                title: "Easy for Everyone",
-                copy: "No technical setup. Pick a tool, upload your file, and download the result.",
-              },
-              {
-                icon: <Sparkles className="h-4 w-4" />,
-                title: "Smart Document Tools",
-                copy: "Handle everyday PDF tasks like editing, merging, converting, scanning, and compressing.",
-              },
-              {
-                icon: <FileCheck className="h-4 w-4" />,
-                title: "Safer File Handling",
-                copy: "Uploads are checked by type, size, format, and file content before processing.",
-              },
-            ].map((item) => (
-              <div key={item.title} className="rounded-xl border border-border bg-card/70 p-4 shadow-sm">
-                <div className="mb-2 flex items-center gap-2 text-sm font-bold text-foreground">
-                  <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                    {item.icon}
-                  </span>
-                  {item.title}
-                </div>
-                <p className="text-xs leading-relaxed text-muted-foreground">{item.copy}</p>
-              </div>
-            ))}
-          </motion.div>
 
           {/* Hero Upload/Workspace Visual Area Mock */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6, delay: 0.4 }}
             className="mt-20 w-full max-w-4xl"
           >
-            <div 
+            <div
               onClick={() => router.push("/tools/document-scanner")}
               className="bg-card border border-border rounded-3xl p-16 flex flex-col items-center justify-center transition-all duration-500 hover:border-primary/40 hover:shadow-[0_0_50px_rgba(183,0,17,0.08)] group cursor-pointer shadow-sm relative overflow-hidden w-full"
             >
               {/* Hover Scanline Laser Animation */}
               <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-0 group-hover:opacity-100 group-hover:animate-scanline pointer-events-none" />
-              
+
               <div className="absolute inset-0 bg-gradient-to-b from-transparent to-secondary/20 pointer-events-none" />
               <div className="h-20 w-20 bg-secondary dark:bg-zinc-900 rounded-full flex items-center justify-center mb-6 group-hover:scale-110 group-hover:bg-primary/10 group-hover:text-primary transition-all duration-500 border border-border group-hover:border-primary/20 shadow-sm">
                 <Scan className="h-10 w-10 text-muted-foreground group-hover:text-primary transition-colors duration-500" />
@@ -188,32 +154,32 @@ export default function Home() {
               <h2 className="text-3xl font-bold text-foreground mb-2">Popular tools for everyday PDF work.</h2>
               <p className="text-muted-foreground">Use the tools people need most, from quick edits to file conversion, without installing heavy desktop software.</p>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              <ToolCard 
-                title="Edit PDF" 
+              <ToolCard
+                title="Edit PDF"
                 description="Add text, images, shapes, highlights, and notes to a PDF."
                 icon={<Type className="h-6 w-6" />}
                 href="/tools/edit"
                 color="yellow"
               />
-              <ToolCard 
-                title="Merge PDF" 
+              <ToolCard
+                title="Merge PDF"
                 description="Combine multiple PDF files into one clean document."
                 icon={<Combine className="h-6 w-6" />}
                 href="/tools/merge"
                 color="blue"
               />
-              <ToolCard 
-                title="AI PDF Enhancer" 
+              <ToolCard
+                title="AI PDF Enhancer"
                 description="Clean scanned pages, reduce shadows, and improve readability."
                 icon={<Sparkles className="h-6 w-6" />}
                 href="/tools/enhance"
                 color="red"
                 isAi
               />
-              <ToolCard 
-                title="Compress PDF" 
+              <ToolCard
+                title="Compress PDF"
                 description="Reduce file size while keeping your document easy to read."
                 icon={<Minimize className="h-6 w-6" />}
                 href="/tools/compress"
@@ -232,74 +198,135 @@ export default function Home() {
         </section>
 
         {/* Features / Security Section */}
-        <section className="w-full py-24 max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-            <div className="space-y-6">
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
-                Simple for anyone. Thoughtful behind the scenes.
-              </h2>
-              <p className="text-lg text-muted-foreground leading-relaxed">
-                RaiPDF keeps the workflow easy for everyday users while using stricter validation, safer uploads, and clear error handling in the background.
+        <section className="w-full py-24 max-w-7xl mx-auto px-6 lg:px-8 text-center">
+          <div className="space-y-6 max-w-3xl mx-auto">
+            <h2 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">
+              Simple for anyone. Thoughtful behind the scenes.
+            </h2>
+            <p className="text-lg text-muted-foreground leading-relaxed">
+              RaiPDF keeps the workflow easy for everyday users while using stricter validation, safer uploads, and clear error handling in the background.
+            </p>
+          </div>
+          
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 max-w-6xl mx-auto text-left">
+            
+            {/* Card 1 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <CheckCircle className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Easy for Everyone</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                No technical setup. Pick a tool, upload your file, and download the result.
               </p>
-              
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
-                <div className="flex gap-3">
-                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <Zap className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Fast Results</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Finish common PDF tasks quickly in your browser.</p>
-                  </div>
-                </div>
-                
-                <div className="flex gap-3">
-                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <FileCheck className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Checked Uploads</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Files must match supported type, size, format, and real content.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <LockKeyhole className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Private Temporary Processing</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Uploaded files are handled in temporary storage outside public web folders.</p>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <div className="p-2 h-10 w-10 bg-primary/10 text-primary border border-primary/10 rounded-xl flex items-center justify-center shrink-0">
-                    <ShieldCheck className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <h4 className="font-semibold text-foreground">Clear Messages</h4>
-                    <p className="text-sm text-muted-foreground mt-1">Users see simple messages, while technical details stay in server logs.</p>
-                  </div>
-                </div>
-              </div>
             </div>
 
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-tr from-primary/10 to-transparent rounded-3xl blur-[85px] opacity-30 -z-10" />
-              <div className="glass-panel rounded-3xl p-10 border border-border bg-card flex flex-col justify-center items-center text-center aspect-[4/3] shadow-md">
-                <div className="h-20 w-20 bg-primary/10 text-primary rounded-full flex items-center justify-center mb-6 shadow-sm border border-primary/10">
-                  <Server className="h-10 w-10" />
+            {/* Card 2 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <Sparkles className="h-5 w-5" />
                 </div>
-                <h3 className="text-2xl font-bold text-foreground mb-2">Built for real document work</h3>
-                <p className="text-muted-foreground max-w-sm mb-6 text-sm">
-                  Whether you are submitting homework, sending client files, organizing office records, cleaning scanned pages, or preparing forms, RaiPDF keeps the process simple and predictable.
-                </p>
-                <Link href="/tools/merge">
-                  <AppButton variant="secondary" className="shadow-sm">Explore Tools</AppButton>
-                </Link>
+                <h3 className="text-lg font-bold text-foreground">Smart Document Tools</h3>
               </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Handle everyday PDF tasks like editing, merging, converting, scanning, and compressing.
+              </p>
             </div>
+
+            {/* Card 3 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <FileCheck className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Safer File Handling</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Uploads are checked by type, size, format, and file content before processing.
+              </p>
+            </div>
+
+            {/* Card 4 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <Zap className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Fast Results</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Finish common PDF tasks quickly in your browser.
+              </p>
+            </div>
+
+            {/* Card 5 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <Sparkles className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">AI-Powered Insights</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Summarize, translate, and chat with your PDF documents instantly using advanced LLMs.
+              </p>
+            </div>
+
+            {/* Card 6 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <Combine className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Batch Processing</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Merge, split, compress, or convert multiple files simultaneously with zero queue delay.
+              </p>
+            </div>
+
+            {/* Card 7 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <LockKeyhole className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Private Temporary Processing</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Uploaded files are handled in temporary storage outside public folders.
+              </p>
+            </div>
+
+            {/* Card 8 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <ShieldCheck className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Clear Messages</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Users see simple messages, while technical details stay in server logs.
+              </p>
+            </div>
+
+            {/* Card 9 */}
+            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
+                  <FileCheck className="h-5 w-5" />
+                </div>
+                <h3 className="text-lg font-bold text-foreground">Checked Uploads</h3>
+              </div>
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                Files must match supported type, size, format, and real content.
+              </p>
+            </div>
+
           </div>
         </section>
 
@@ -310,14 +337,14 @@ export default function Home() {
               <h2 className="text-3xl font-bold text-foreground mb-2">Simple plans for simple PDF work.</h2>
               <p className="text-muted-foreground">Start free for quick tasks. Upgrade when you need more power, larger files, and advanced tools.</p>
             </div>
-            
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
               {/* Free Plan */}
               <div className="glass-panel rounded-[20px] p-8 flex flex-col bg-card border border-border shadow-sm">
                 <h3 className="text-xl font-bold mb-1 text-foreground">Free</h3>
                 <div className="text-4xl font-extrabold text-foreground mb-6">$0<span className="text-lg font-normal text-muted-foreground">/month</span></div>
                 <p className="text-muted-foreground text-sm mb-6">Great for quick PDF tasks.</p>
-                
+
                 <ul className="space-y-4 mb-8 flex-1 text-sm">
                   <li className="flex items-center gap-3 text-muted-foreground">
                     <CheckCircle className="h-4 w-4 shrink-0 text-green-500" />
@@ -332,7 +359,7 @@ export default function Home() {
                     <span>Good for occasional use</span>
                   </li>
                 </ul>
-                
+
                 <Link href="/login?tab=register" className="w-full">
                   <AppButton variant="secondary" className="w-full h-11">
                     Get Started
@@ -351,7 +378,7 @@ export default function Home() {
                 </div>
                 <div className="text-4xl font-extrabold text-foreground mb-6 mt-1">$9<span className="text-lg font-normal text-muted-foreground">/month</span></div>
                 <p className="text-muted-foreground text-sm mb-6">For frequent document work.</p>
-                
+
                 <ul className="space-y-4 mb-8 flex-1 text-sm">
                   <li className="flex items-center gap-3 text-foreground font-medium">
                     <CheckCircle className="h-4 w-4 shrink-0 text-primary" />
@@ -370,7 +397,7 @@ export default function Home() {
                     <span>Advanced AI, OCR, and translation tools</span>
                   </li>
                 </ul>
-                
+
                 <Link href="/pricing" className="w-full">
                   <AppButton variant="primary" className="w-full h-11 shadow-sm">
                     Upgrade to Pro
