@@ -24,6 +24,85 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+const FEATURES = [
+  {
+    title: "Easy for Everyone",
+    description: "No technical setup. Pick a tool, upload your file, and download the result.",
+    icon: CheckCircle,
+    colorClass: "bg-blue-50 dark:bg-blue-950/30 text-blue-600 dark:text-blue-400 border border-blue-100 dark:border-blue-900/30"
+  },
+  {
+    title: "Smart Document Tools",
+    description: "Handle everyday PDF tasks like editing, merging, converting, scanning, and compressing.",
+    icon: Sparkles,
+    colorClass: "bg-purple-50 dark:bg-purple-950/30 text-purple-600 dark:text-purple-400 border border-purple-100 dark:border-purple-900/30"
+  },
+  {
+    title: "Safer File Handling",
+    description: "Uploads are checked by type, size, format, and file content before processing.",
+    icon: FileCheck,
+    colorClass: "bg-green-50 dark:bg-green-950/30 text-green-600 dark:text-green-400 border border-green-100 dark:border-green-900/30"
+  },
+  {
+    title: "Fast Results",
+    description: "Finish common PDF tasks quickly in your browser.",
+    icon: Zap,
+    colorClass: "bg-amber-50 dark:bg-amber-950/30 text-amber-600 dark:text-amber-400 border border-amber-100 dark:border-amber-900/30"
+  },
+  {
+    title: "AI-Powered Insights",
+    description: "Summarize, translate, and chat with your PDF documents instantly using advanced LLMs.",
+    icon: Sparkles,
+    colorClass: "bg-indigo-50 dark:bg-indigo-950/30 text-indigo-600 dark:text-indigo-400 border border-indigo-100 dark:border-indigo-900/30"
+  },
+  {
+    title: "Batch Processing",
+    description: "Merge, split, compress, or convert multiple files simultaneously with zero queue delay.",
+    icon: Combine,
+    colorClass: "bg-rose-50 dark:bg-rose-950/30 text-rose-600 dark:text-rose-400 border border-rose-100 dark:border-rose-900/30"
+  },
+  {
+    title: "Private Temporary Processing",
+    description: "Uploaded files are handled in temporary storage outside public folders.",
+    icon: LockKeyhole,
+    colorClass: "bg-violet-50 dark:bg-violet-950/30 text-violet-600 dark:text-violet-400 border border-violet-100 dark:border-violet-900/30"
+  },
+  {
+    title: "Clear Messages",
+    description: "Users see simple messages, while technical details stay in server logs.",
+    icon: ShieldCheck,
+    colorClass: "bg-teal-50 dark:bg-teal-950/30 text-teal-600 dark:text-teal-400 border border-teal-100 dark:border-teal-900/30"
+  },
+  {
+    title: "Checked Uploads",
+    description: "Files must match supported type, size, format, and real content.",
+    icon: FileCheck,
+    colorClass: "bg-sky-50 dark:bg-sky-950/30 text-sky-600 dark:text-sky-400 border border-sky-100 dark:border-sky-900/30"
+  }
+];
+
+const containerVariants = {
+  hidden: {},
+  show: {
+    transition: {
+      staggerChildren: 0.04
+    }
+  }
+};
+
+const cardVariants = {
+  hidden: { opacity: 0, y: 15 },
+  show: { 
+    opacity: 1, 
+    y: 0, 
+    transition: { 
+      type: "spring" as const, 
+      stiffness: 100, 
+      damping: 15 
+    } 
+  }
+};
+
 export default function Home() {
   const router = useRouter();
 
@@ -208,126 +287,35 @@ export default function Home() {
             </p>
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 max-w-6xl mx-auto text-left">
-            
-            {/* Card 1 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <CheckCircle className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Easy for Everyone</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                No technical setup. Pick a tool, upload your file, and download the result.
-              </p>
-            </div>
+          <motion.div 
+            variants={containerVariants}
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true, margin: "-50px" }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-12 max-w-6xl mx-auto text-left"
+          >
+            {FEATURES.map((feature, i) => (
+              <motion.div
+                key={i}
+                variants={cardVariants}
+                whileHover={{ y: -4 }}
+                className="group relative overflow-hidden rounded-2xl border border-black/[0.06] dark:border-white/[0.06] bg-card/45 dark:bg-zinc-950/40 backdrop-blur-md p-6 shadow-sm hover:shadow-md transition-all duration-300"
+              >
+                {/* Subtle Hover Gradient Glow */}
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
 
-            {/* Card 2 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <Sparkles className="h-5 w-5" />
+                <div className="flex items-center gap-3">
+                  <div className={`w-10 h-10 rounded-xl ${feature.colorClass} flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:scale-110 shadow-sm`}>
+                    <feature.icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="text-base font-bold text-foreground tracking-tight">{feature.title}</h3>
                 </div>
-                <h3 className="text-lg font-bold text-foreground">Smart Document Tools</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Handle everyday PDF tasks like editing, merging, converting, scanning, and compressing.
-              </p>
-            </div>
-
-            {/* Card 3 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <FileCheck className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Safer File Handling</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Uploads are checked by type, size, format, and file content before processing.
-              </p>
-            </div>
-
-            {/* Card 4 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <Zap className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Fast Results</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Finish common PDF tasks quickly in your browser.
-              </p>
-            </div>
-
-            {/* Card 5 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <Sparkles className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">AI-Powered Insights</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Summarize, translate, and chat with your PDF documents instantly using advanced LLMs.
-              </p>
-            </div>
-
-            {/* Card 6 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <Combine className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Batch Processing</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Merge, split, compress, or convert multiple files simultaneously with zero queue delay.
-              </p>
-            </div>
-
-            {/* Card 7 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <LockKeyhole className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Private Temporary Processing</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Uploaded files are handled in temporary storage outside public folders.
-              </p>
-            </div>
-
-            {/* Card 8 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Clear Messages</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Users see simple messages, while technical details stay in server logs.
-              </p>
-            </div>
-
-            {/* Card 9 */}
-            <div className="glass-panel border border-border/60 bg-card rounded-[24px] p-8 shadow-sm flex flex-col gap-3 hover:shadow-md transition-all">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-primary/10 text-primary border border-primary/5 flex items-center justify-center shrink-0">
-                  <FileCheck className="h-5 w-5" />
-                </div>
-                <h3 className="text-lg font-bold text-foreground">Checked Uploads</h3>
-              </div>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                Files must match supported type, size, format, and real content.
-              </p>
-            </div>
-
-          </div>
+                <p className="text-sm text-muted-foreground leading-relaxed mt-2.5">
+                  {feature.description}
+                </p>
+              </motion.div>
+            ))}
+          </motion.div>
         </section>
 
         {/* Pricing Quick Preview */}
