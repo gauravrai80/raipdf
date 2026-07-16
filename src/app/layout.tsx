@@ -23,6 +23,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://raipdf.netlify.app"),
+  alternates: {
+    canonical: "/",
+  },
   title: "RaiPDF - AI Powered PDF Workspace",
   description: "Merge, convert, compress, edit and secure PDFs with powerful AI tools built for modern workflows. Experience unparalleled speed and security.",
   keywords: ["PDF", "AI PDF Editor", "Merge PDF", "Compress PDF", "PDF Converter", "OCR", "PDF Tools"],
@@ -30,7 +34,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "RaiPDF - All your PDF tools in one beautiful workspace",
     description: "Merge, convert, compress, edit and secure PDFs with powerful AI tools.",
-    url: "https://raipdf.com",
+    url: "https://raipdf.netlify.app",
     siteName: "RaiPDF",
     locale: "en_US",
     type: "website",
