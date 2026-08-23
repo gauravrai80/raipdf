@@ -111,9 +111,15 @@ function parsePageOrder(value: string, ctx: z.RefinementCtx) {
 }
 
 export function invalidInputResponse(error: z.ZodError) {
+  const firstMsg = error.issues[0]?.message;
+  const firstField = error.issues[0]?.path?.join(".");
+  const friendlyError = firstMsg
+    ? firstField ? `${firstField}: ${firstMsg}` : firstMsg
+    : "Invalid request input.";
+
   return NextResponse.json(
     {
-      error: "Invalid request input.",
+      error: friendlyError,
       details: error.issues.map((issue) => ({
         field: issue.path.join("."),
         message: issue.message,
@@ -207,7 +213,7 @@ export function validateFilesFormData<T>(
 
 export const emailSchema = z.string().min(3).max(254).email();
 export const loginPasswordSchema = z.string().min(1).max(128);
-export const newPasswordSchema = z.string().min(8).max(128);
+export const newPasswordSchema = z.string().min(6, "Password must be at least 6 characters").max(128);
 
 export const credentialsLoginSchema = z
   .object({
@@ -222,10 +228,10 @@ export const registerInputSchema = z
     password: newPasswordSchema,
     name: z
       .string()
-      .min(1)
-      .max(80)
-      .regex(/^[A-Za-z][A-Za-z0-9 .'-]{0,79}$/)
-      .optional(),
+      .trim()
+      .max(100)
+      .optional()
+      .or(z.literal("")),
   })
   .strict();
 

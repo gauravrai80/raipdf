@@ -41,16 +41,24 @@ function AuthContent() {
     try {
       if (!isLogin) {
         // Register Flow
+        const payload: { email: string; password: string; name?: string } = { email, password };
+        if (name && name.trim()) {
+          payload.name = name.trim();
+        }
+
         const res = await fetch("/api/auth/register", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, password, name }),
+          body: JSON.stringify(payload),
         });
         
         const data = await res.json();
         
         if (!res.ok) {
-          throw new Error(data.message || data.error || "Registration failed");
+          const detailMsg = data.details?.[0]?.message
+            ? `${data.details[0].field ? data.details[0].field + ": " : ""}${data.details[0].message}`
+            : null;
+          throw new Error(data.error || data.message || detailMsg || "Registration failed");
         }
         
         // Registration successful - auto login
