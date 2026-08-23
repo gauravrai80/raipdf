@@ -50,13 +50,24 @@ function AuthContent() {
         const data = await res.json();
         
         if (!res.ok) {
-          throw new Error(data.message || "Registration failed");
+          throw new Error(data.message || data.error || "Registration failed");
         }
         
-        // Registration successful
-        setSuccess("Account created successfully! Please check your email for a welcome message, and log in below.");
-        setPassword("");
-        setSelectedMode("login");
+        // Registration successful - auto login
+        const loginRes = await signIn("credentials", {
+          email,
+          password,
+          redirect: false,
+        });
+
+        if (loginRes?.error) {
+          setSuccess("Account created successfully! Please log in below.");
+          setPassword("");
+          setSelectedMode("login");
+          return;
+        }
+
+        window.location.href = "/dashboard";
       } else {
         // Login Flow
         const res = await signIn("credentials", {
@@ -99,13 +110,23 @@ function AuthContent() {
         <div className="glass-panel p-8 rounded-[20px] border border-border shadow-md bg-card flex flex-col relative overflow-hidden">
           <div className="flex bg-secondary p-1 rounded-xl mb-6 border border-border">
             <button
-              onClick={() => setSelectedMode("login")}
+              type="button"
+              onClick={() => {
+                setSelectedMode("login");
+                setError("");
+                setSuccess("");
+              }}
               className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${isLogin ? 'bg-card shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Log in
             </button>
             <button
-              onClick={() => setSelectedMode("register")}
+              type="button"
+              onClick={() => {
+                setSelectedMode("register");
+                setError("");
+                setSuccess("");
+              }}
               className={`flex-1 py-2 text-sm font-semibold rounded-lg transition-all ${!isLogin ? 'bg-card shadow text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
               Sign up
