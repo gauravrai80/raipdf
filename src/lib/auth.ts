@@ -38,7 +38,8 @@ export const authOptions: NextAuthOptions = {
         if (!validatedCredentials.success) {
           throw new Error("Missing credentials");
         }
-        const { email, password } = validatedCredentials.data;
+        const { password } = validatedCredentials.data;
+        const email = validatedCredentials.data.email.toLowerCase().trim();
 
         const authLimitResponse = rateLimitAuthAccount(email);
         if (authLimitResponse) {
