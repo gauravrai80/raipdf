@@ -13,7 +13,7 @@ export async function POST(req: Request) {
 
     const { password, name } = validatedInput.data;
     const email = validatedInput.data.email.toLowerCase().trim();
-    const limitedResponse = rateLimitAuthRequest(req, email);
+    const limitedResponse = rateLimitAuthRequest(req);
     if (limitedResponse) {
       return limitedResponse;
     }

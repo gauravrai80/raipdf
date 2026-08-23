@@ -41,11 +41,6 @@ export const authOptions: NextAuthOptions = {
         const { password } = validatedCredentials.data;
         const email = validatedCredentials.data.email.toLowerCase().trim();
 
-        const authLimitResponse = rateLimitAuthAccount(email);
-        if (authLimitResponse) {
-          throw new Error("Too many login attempts. Please wait before trying again.");
-        }
-
         const user = await prisma.user.findUnique({
           where: { email },
         });
@@ -59,8 +54,6 @@ export const authOptions: NextAuthOptions = {
         if (!isValid) {
           throw new Error("Invalid credentials");
         }
-
-        resetAuthAccountRateLimit(email);
 
         return { id: user.id, email: user.email, name: user.name, plan: user.plan };
       }
