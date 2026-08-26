@@ -9,6 +9,7 @@ import { recordHistory } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { SharedToolLayout } from "@/components/shared-tool-layout";
 
 export default function RotatePdfPage() {
   const [isProcessing, setIsProcessing] = useState(false);
@@ -63,16 +64,13 @@ export default function RotatePdfPage() {
   };
 
   return (
-    <div className="flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="w-full max-w-4xl mb-12 text-center animate-fade-in">
-        <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-[var(--neon-blue)]/10 text-[var(--neon-blue)] mb-6 shadow-[0_0_20px_rgba(14,165,233,0.2)]">
-          <RotateCw className="h-8 w-8" />
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Rotate PDF</h1>
-        <p className="text-xl text-muted-foreground">
-          Rotate PDF pages clockwise or counterclockwise.
-        </p>
-      </div>
+    <SharedToolLayout
+      title="Rotate PDF"
+      description="Rotate PDF pages clockwise or counterclockwise."
+      icon={RotateCw}
+      iconColor="orange"
+    >
+      <div className="flex flex-col items-center">
 
       {!downloadUrl ? (
         <div className="w-full max-w-2xl">
@@ -177,6 +175,7 @@ export default function RotatePdfPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </SharedToolLayout>
   );
 }

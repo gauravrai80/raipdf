@@ -3,11 +3,11 @@
 import { useState } from "react";
 import { UploadZone } from "@/components/upload-zone";
 import { Button } from "@/components/ui/button";
-import { Minimize, FileDown, ArrowLeft, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { Minimize, FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { recordHistory } from "@/lib/utils";
+import { SharedToolLayout } from "@/components/shared-tool-layout";
 
 export default function CompressPdfPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -68,97 +68,87 @@ export default function CompressPdfPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div className="flex items-center gap-4 mb-8">
-        <Link href="/dashboard">
-          <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted/50">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <Minimize className="w-8 h-8 text-green-500" />
-            Compress PDF
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Reduce file size while optimizing for maximal PDF quality.
-          </p>
-        </div>
-      </div>
-
-      {!file ? (
-        <UploadZone 
-          onUpload={handleUpload} 
-          maxFiles={1} 
-          title="Upload PDF to compress"
-          description="Drag & drop your PDF file here"
-        />
-      ) : !outputUrl ? (
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-panel rounded-[20px] p-6 sm:p-8 space-y-8 text-center bg-card border border-border shadow-sm"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-secondary border border-border rounded-xl">
-            <div className="flex items-center gap-3 text-left min-w-0">
-              <Minimize className="w-6 h-6 text-primary shrink-0" />
-              <div className="min-w-0">
-                <p className="font-medium truncate text-foreground">{file.name}</p>
-                <p className="text-sm text-muted-foreground font-mono">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB
-                </p>
-              </div>
-            </div>
-            <Button variant="ghost" onClick={reset} disabled={isProcessing} className="shrink-0 self-end sm:self-auto">Change File</Button>
-          </div>
-
-          <Button 
-            className="w-full shadow-lg shadow-primary/10" 
-            size="lg"
-            onClick={handleCompress}
-            disabled={isProcessing}
+    <SharedToolLayout
+      title="Compress PDF"
+      description="Reduce file size while optimizing for maximal PDF quality."
+      icon={Minimize}
+      iconColor="green"
+    >
+      <div className="space-y-8">
+        {!file ? (
+          <UploadZone 
+            onUpload={handleUpload} 
+            maxFiles={1} 
+            title="Upload PDF to compress"
+            description="Drag & drop your PDF file here"
+          />
+        ) : !outputUrl ? (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-panel rounded-[20px] p-6 sm:p-8 space-y-8 text-center bg-card border border-border shadow-sm"
           >
-            {isProcessing ? (
-              <>
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                Compressing PDF...
-              </>
-            ) : "Compress PDF"}
-          </Button>
-        </motion.div>
-      ) : (
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="glass-panel rounded-[20px] p-6 sm:p-12 text-center space-y-6 flex flex-col items-center bg-card border border-border shadow-md"
-        >
-          <div className="w-20 h-20 bg-primary/10 border border-primary/10 rounded-full flex items-center justify-center mb-4">
-            <FileDown className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground">Your PDF is ready!</h2>
-          <p className="text-muted-foreground">
-            The file has been successfully compressed.
-            {compressionRatio !== null && (
-              <span className="block mt-2 font-semibold text-primary">
-                You saved {compressionRatio.toFixed(1)}% of space!
-              </span>
-            )}
-          </p>
-          
-          <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full sm:w-auto">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 p-4 bg-secondary border border-border rounded-xl">
+              <div className="flex items-center gap-3 text-left min-w-0">
+                <Minimize className="w-6 h-6 text-primary shrink-0" />
+                <div className="min-w-0">
+                  <p className="font-medium truncate text-foreground">{file.name}</p>
+                  <p className="text-sm text-muted-foreground font-mono">
+                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                </div>
+              </div>
+              <Button variant="ghost" onClick={reset} disabled={isProcessing} className="shrink-0 self-end sm:self-auto">Change File</Button>
+            </div>
+
             <Button 
-              size="lg" 
-              className="shadow-lg shadow-primary/10 min-w-[200px]"
-              render={<a href={outputUrl} download={outputFileName} />}
+              className="w-full shadow-lg shadow-primary/10" 
+              size="lg"
+              onClick={handleCompress}
+              disabled={isProcessing}
             >
-              Download Compressed PDF
+              {isProcessing ? (
+                <>
+                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  Compressing PDF...
+                </>
+              ) : "Compress PDF"}
             </Button>
-            <Button size="lg" variant="outline" onClick={reset}>
-              Compress Another
-            </Button>
-          </div>
-        </motion.div>
-      )}
-    </div>
+          </motion.div>
+        ) : (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="glass-panel rounded-[20px] p-6 sm:p-12 text-center space-y-6 flex flex-col items-center bg-card border border-border shadow-md"
+          >
+            <div className="w-20 h-20 bg-primary/10 border border-primary/10 rounded-full flex items-center justify-center mb-4">
+              <FileDown className="w-10 h-10 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold text-foreground">Your PDF is ready!</h2>
+            <p className="text-muted-foreground">
+              The file has been successfully compressed.
+              {compressionRatio !== null && (
+                <span className="block mt-2 font-semibold text-primary">
+                  You saved {compressionRatio.toFixed(1)}% of space!
+                </span>
+              )}
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4 mt-8 w-full sm:w-auto">
+              <Button 
+                size="lg" 
+                className="shadow-lg shadow-primary/10 min-w-[200px]"
+                render={<a href={outputUrl} download={outputFileName} />}
+              >
+                Download Compressed PDF
+              </Button>
+              <Button size="lg" variant="outline" onClick={reset}>
+                Compress Another
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </SharedToolLayout>
   );
 }

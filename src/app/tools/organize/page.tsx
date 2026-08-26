@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { recordHistory } from "@/lib/utils";
 import { motion } from "framer-motion";
+import { SharedToolLayout } from "@/components/shared-tool-layout";
 
 interface PageData {
   index: number;
@@ -146,17 +147,14 @@ export default function OrganizePdfPage() {
   };
 
   return (
-    <div className="flex flex-col items-center py-12 px-4 sm:px-6 lg:px-8">
+    <SharedToolLayout
+      title="Organize PDF"
+      description="Reorder, delete, and organize PDF pages with drag and drop."
+      icon={Layout}
+      iconColor="blue"
+    >
       <canvas ref={canvasRef} className="hidden" />
-      <div className="w-full max-w-4xl mb-12 text-center animate-fade-in">
-        <div className="inline-flex items-center justify-center h-16 w-16 rounded-2xl bg-[var(--neon-blue)]/10 text-[var(--neon-blue)] mb-6 shadow-[0_0_20px_rgba(14,165,233,0.2)]">
-          <Layout className="h-8 w-8" />
-        </div>
-        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4">Organize PDF</h1>
-        <p className="text-xl text-muted-foreground">
-          Reorder, delete, and organize PDF pages with drag and drop.
-        </p>
-      </div>
+      <div className="flex flex-col items-center">
 
       {!downloadUrl ? (
         <div className="w-full max-w-4xl">
@@ -276,5 +274,6 @@ export default function OrganizePdfPage() {
         </div>
       )}
     </div>
+    </SharedToolLayout>
   );
 }

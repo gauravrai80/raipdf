@@ -5,11 +5,11 @@ import { UploadZone } from "@/components/upload-zone";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Scissors, FileDown, ArrowLeft } from "lucide-react";
-import Link from "next/link";
+import { Scissors, FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { recordHistory } from "@/lib/utils";
+import { SharedToolLayout } from "@/components/shared-tool-layout";
 
 export default function SplitPdfPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -102,100 +102,90 @@ export default function SplitPdfPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div className="flex items-center gap-4 mb-8">
-        <Link href="/dashboard">
-          <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted/50">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <Scissors className="w-8 h-8 text-purple-500" />
-            Split PDF
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Extract specific pages from your PDF file.
-          </p>
-        </div>
-      </div>
-
-      {!file ? (
-        <UploadZone 
-          onUpload={handleUpload} 
-          maxFiles={1} 
-          title="Upload PDF to split"
-          description="Drag & drop your PDF file here"
-        />
-      ) : !outputUrl ? (
-        <motion.div 
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="glass-panel rounded-[20px] p-8 space-y-8 bg-card border border-border shadow-sm"
-        >
-          <div className="flex items-center justify-between p-4 bg-secondary border border-border rounded-xl">
-            <div className="flex items-center gap-3">
-              <Scissors className="w-6 h-6 text-primary" />
-              <div>
-                <p className="font-medium text-foreground">{file.name}</p>
-                <p className="text-sm text-muted-foreground font-mono">
-                  {(file.size / 1024 / 1024).toFixed(2)} MB
-                </p>
-              </div>
-            </div>
-            <Button variant="ghost" onClick={reset}>Change File</Button>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-semibold text-foreground">Pages to Extract</label>
-            <Input 
-              placeholder="e.g. 1-5, 8, 11-13" 
-              value={pageRange}
-              onChange={(e) => setPageRange(e.target.value)}
-              className="bg-card border-input focus-visible:ring-primary h-11"
-            />
-            <p className="text-xs text-muted-foreground">
-              Enter page numbers and/or page ranges separated by commas.
-            </p>
-          </div>
-
-          <Button 
-            className="w-full shadow-lg shadow-primary/10" 
-            size="lg"
-            onClick={handleSplit}
-            disabled={isProcessing || !pageRange.trim()}
+    <SharedToolLayout
+      title="Split PDF"
+      description="Extract specific pages from your PDF file."
+      icon={Scissors}
+      iconColor="purple"
+    >
+      <div className="space-y-8">
+        {!file ? (
+          <UploadZone 
+            onUpload={handleUpload} 
+            maxFiles={1} 
+            title="Upload PDF to split"
+            description="Drag & drop your PDF file here"
+          />
+        ) : !outputUrl ? (
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="glass-panel rounded-[20px] p-8 space-y-8 bg-card border border-border shadow-sm"
           >
-            {isProcessing ? "Splitting..." : "Split PDF"}
-          </Button>
-        </motion.div>
-      ) : (
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="glass-panel rounded-[20px] p-12 text-center space-y-6 flex flex-col items-center bg-card border border-border shadow-md"
-        >
-          <div className="w-20 h-20 bg-primary/10 border border-primary/10 rounded-full flex items-center justify-center mb-4">
-            <FileDown className="w-10 h-10 text-primary" />
-          </div>
-          <h2 className="text-2xl font-bold text-foreground">Your PDF is ready!</h2>
-          <p className="text-muted-foreground">
-            The pages you selected have been successfully extracted.
-          </p>
-          
-          <div className="flex gap-4 mt-8">
+            <div className="flex items-center justify-between p-4 bg-secondary border border-border rounded-xl">
+              <div className="flex items-center gap-3">
+                <Scissors className="w-6 h-6 text-primary" />
+                <div>
+                  <p className="font-medium text-foreground">{file.name}</p>
+                  <p className="text-sm text-muted-foreground font-mono">
+                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
+                </div>
+              </div>
+              <Button variant="ghost" onClick={reset}>Change File</Button>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-semibold text-foreground">Pages to Extract</label>
+              <Input 
+                placeholder="e.g. 1-5, 8, 11-13" 
+                value={pageRange}
+                onChange={(e) => setPageRange(e.target.value)}
+                className="bg-card border-input focus-visible:ring-primary h-11"
+              />
+              <p className="text-xs text-muted-foreground">
+                Enter page numbers and/or page ranges separated by commas.
+              </p>
+            </div>
+
             <Button 
-              size="lg" 
-              className="shadow-lg shadow-primary/10 min-w-[200px]"
-              render={<a href={outputUrl} download={outputFileName} />}
+              className="w-full shadow-lg shadow-primary/10" 
+              size="lg"
+              onClick={handleSplit}
+              disabled={isProcessing || !pageRange.trim()}
             >
-              Download Split PDF
+              {isProcessing ? "Splitting..." : "Split PDF"}
             </Button>
-            <Button size="lg" variant="outline" onClick={reset}>
-              Split Another
-            </Button>
-          </div>
-        </motion.div>
-      )}
-    </div>
+          </motion.div>
+        ) : (
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="glass-panel rounded-[20px] p-12 text-center space-y-6 flex flex-col items-center bg-card border border-border shadow-md"
+          >
+            <div className="w-20 h-20 bg-primary/10 border border-primary/10 rounded-full flex items-center justify-center mb-4">
+              <FileDown className="w-10 h-10 text-primary" />
+            </div>
+            <h2 className="text-2xl font-bold text-foreground">Your PDF is ready!</h2>
+            <p className="text-muted-foreground">
+              The pages you selected have been successfully extracted.
+            </p>
+            
+            <div className="flex gap-4 mt-8">
+              <Button 
+                size="lg" 
+                className="shadow-lg shadow-primary/10 min-w-[200px]"
+                render={<a href={outputUrl} download={outputFileName} />}
+              >
+                Download Split PDF
+              </Button>
+              <Button size="lg" variant="outline" onClick={reset}>
+                Split Another
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
+    </SharedToolLayout>
   );
 }

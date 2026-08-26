@@ -4,11 +4,11 @@ import { useState } from "react";
 import { UploadZone } from "@/components/upload-zone";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { FileOutput, FileDown, ArrowLeft, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { FileOutput, FileDown, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { recordHistory } from "@/lib/utils";
+import { SharedToolLayout } from "@/components/shared-tool-layout";
 
 export default function ExtractPagesPage() {
   const [file, setFile] = useState<File | null>(null);
@@ -69,23 +69,13 @@ export default function ExtractPagesPage() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 animate-fade-in">
-      <div className="flex items-center gap-4 mb-8">
-        <Link href="/dashboard">
-          <Button variant="ghost" size="icon" className="rounded-full hover:bg-muted/50">
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-        </Link>
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight flex items-center gap-3">
-            <FileOutput className="w-8 h-8 text-indigo-500" />
-            Extract Pages
-          </h1>
-          <p className="text-muted-foreground mt-1">
-            Pull specific pages out of your PDF to create a new document.
-          </p>
-        </div>
-      </div>
+    <SharedToolLayout
+      title="Extract Pages"
+      description="Pull specific pages out of your PDF to create a new document."
+      icon={FileOutput}
+      iconColor="green"
+    >
+      <div className="space-y-8">
 
       {!file ? (
         <UploadZone 
@@ -168,7 +158,8 @@ export default function ExtractPagesPage() {
             </Button>
           </div>
         </motion.div>
-      )}
-    </div>
+        )}
+      </div>
+    </SharedToolLayout>
   );
 }

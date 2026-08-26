@@ -215,12 +215,10 @@ export const emailSchema = z.string().min(3).max(254).email();
 export const loginPasswordSchema = z.string().min(1).max(128);
 export const newPasswordSchema = z.string().min(6, "Password must be at least 6 characters").max(128);
 
-export const credentialsLoginSchema = z
-  .object({
-    email: emailSchema,
-    password: loginPasswordSchema,
-  })
-  .strict();
+export const credentialsLoginSchema = z.object({
+  email: emailSchema,
+  password: loginPasswordSchema,
+});
 
 export const registerInputSchema = z
   .object({
